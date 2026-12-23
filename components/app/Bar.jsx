@@ -1,0 +1,25 @@
+'use client';
+import { useEffect } from 'react';
+import { phaseAt } from '../../lib/market/clock';
+import { useSnow } from '../Snow';
+import WalletButton from '../WalletButton';
+import s from './app.module.css';
+
+/** The app's top bar. It also keeps the snow at its thinnest while the app is open. */
+export default function Bar() {
+  const snow = useSnow();
+  useEffect(() => {
+    const id = setTimeout(() => snow.current?.setWeather('thaw'), 0); // the engine starts after this
+    return () => {
+      clearTimeout(id);
+      snow.current?.setWeather(phaseAt(Math.floor(Date.now() / 1000)).name);
+    };
+  }, [snow]);
+  return (
+    <header className={s.bar}>
+      <a href="/" className={s.brand}><img src="/sleet-logo.png" alt="" width="22" height="34" />Sleet</a>
+      <nav aria-label="App"><a href="/app">Vaults</a></nav>
+      <WalletButton className={s.wallet} />
+    </header>
+  );
+}
