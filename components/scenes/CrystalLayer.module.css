@@ -1,0 +1,23 @@
+.root { position: relative; }
+/* Takes no room of its own, so the hero starts at the top of the page. */
+.rail { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.layer {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.crystal { height: 100%; }
+/* The picture that shows before WebGL, or without it, sits in the hero's right column. */
+.layer .crystal img {
+  left: auto;
+  right: clamp(20px, 5vw, 80px);
+  width: calc((100% - 2 * clamp(20px, 5vw, 80px)) / 2.25);
+  height: min(65.5svh, 638px);
+}
+@media (max-width: 820px) {
+  .layer .crystal img { inset: calc(62px + 2.8svh) 0 auto; width: 100%; height: 29.4svh; margin: 0; }
+}
+@media (max-width: 820px) and (max-height: 740px) {
+  .layer .crystal img { inset: calc(62px + 1.9svh) 0 auto; height: 20.2svh; }
+}

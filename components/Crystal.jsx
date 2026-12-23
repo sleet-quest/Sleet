@@ -2,12 +2,20 @@
 import { useEffect, useRef } from 'react';
 import s from './Crystal.module.css';
 
+// where each part touches the ground, in crystal units
+const FEET = { main: [0, -0.37], base: [0, -0.99], left: [-0.382, -0.354], right: [0.382, -0.354] };
+const POSE_DISTANCE = 8;
+
 /**
  * The logo as a turning crystal. `progress` is a ref holding 0 to 1:
  * 0 is the closed mark, 1 has the three ice shards lifted out of the copper base.
+ * `pose`, when given, is a ref that places the mark and each part inside a larger box instead:
+ * { x, y, unit, open, still, parts: { [name]: { x, y, scale, mix } } }. x and y are px from the box's
+ * top left, unit is px per crystal unit, still 1 stops the turning, and mix 1 stands a part on its foot
+ * at its own x, y.
  * The PNG stays underneath until the first frame is drawn, and stays for good without WebGL.
  */
-export default function Crystal({ progress, className = '' }) {
+export default function Crystal({ progress, pose, className = '' }) {
   const box = useRef(null);
 
   useEffect(() => {
@@ -65,7 +73,7 @@ export default function Crystal({ progress, className = '' }) {
         gl.setSize(w, h, false);
         camera.aspect = w / h;
         // keep the whole mark in frame in tall and wide boxes
-        reach = Math.max(5.2, 3.9 / camera.aspect);
+        reach = pose ? POSE_DISTANCE : Math.max(5.2, 3.9 / camera.aspect);
         camera.updateProjectionMatrix();
       };
       const ro = new ResizeObserver(size);
@@ -79,6 +87,41 @@ export default function Crystal({ progress, className = '' }) {
       };
       window.addEventListener('pointermove', onMove, { passive: true });
 
+      const foot = new T.Vector3();
+      const turn = new T.Quaternion();
+      const angles = new T.Euler();
+      const spin = { x: 0, y: 0 };
+      const arrange = (q, t, drift) => {
+        const w = host.clientWidth || 1;
+        const h = host.clientHeight || 1;
+        const px = h / (2 * POSE_DISTANCE * Math.tan((camera.fov * Math.PI) / 360));
+        const free = 1 - q.still;
+        const sway = Math.sin(t * 0.45) * 0.22 * drift;
+        spin.y += (aim.x + sway + open * 0.9 - spin.y) * 0.06;
+        spin.x += (aim.y - spin.x) * 0.06;
+        // the parts turn, not the group, so one that has left the group does not swing round it
+        mark.rotation.set(0, 0, 0);
+        parts.base.position.set(0, 0, 0); // the others are placed by `open` in every frame
+        turn.setFromEuler(angles.set(spin.x * free, spin.y * free, 0));
+        mark.scale.setScalar(q.unit / px);
+        const bob = Math.sin(t * 0.8) * 0.025 * drift * free;
+        mark.position.set((q.x - w / 2) / px, (h / 2 - q.y) / px + (bob * q.unit) / px, 0);
+        for (const [name, part] of Object.entries(parts)) {
+          const to = q.parts[name];
+          const tilt = { left: 0.22, right: -0.22 }[name] ?? 0;
+          const own = sway * q.still * (1 - to.mix) + (spin.y - open * 0.9) * 0.6 * to.mix;
+          part.rotation.set(0, own, open * tilt * (1 - to.mix));
+          part.quaternion.premultiply(turn);
+          part.position.applyQuaternion(turn);
+          part.scale.setScalar(1 + (to.scale - 1) * to.mix);
+          foot.set(FEET[name][0], FEET[name][1], 0).multiplyScalar(to.scale).applyQuaternion(part.quaternion);
+          part.position.x += ((to.x - q.x) / q.unit - foot.x - part.position.x) * to.mix;
+          part.position.y += ((q.y - to.y) / q.unit - foot.y - part.position.y) * to.mix;
+          part.position.z *= 1 - to.mix;
+        }
+        camera.position.z = POSE_DISTANCE;
+      };
+
       let raf = 0;
       let visible = true;
       let open = 0;
@@ -86,7 +129,7 @@ export default function Crystal({ progress, className = '' }) {
       const draw = () => {
         raf = 0;
         const t = (performance.now() - t0) / 1000;
-        const want = progress?.current ?? 0;
+        const want = pose ? pose.current.open : (progress?.current ?? 0);
         open += (want - open) * 0.12;
         const drift = calm.matches ? 0 : 1;
         mark.rotation.y += (aim.x + Math.sin(t * 0.45) * 0.22 * drift + open * 0.9 - mark.rotation.y) * 0.06;
@@ -98,6 +141,7 @@ export default function Crystal({ progress, className = '' }) {
         parts.right.position.set(open * 0.42, open * 0.26, 0);
         parts.right.rotation.z = -open * 0.22;
         camera.position.z = reach * (1 + open * 0.24); // step back so lifted shards stay in frame
+        if (pose) arrange(pose.current, t, drift);
         gl.render(scene, camera);
         host.dataset.ready = 'true';
         if (visible && !document.hidden) raf = requestAnimationFrame(draw);
@@ -133,7 +177,7 @@ export default function Crystal({ progress, className = '' }) {
       gone = true;
       stop();
     };
-  }, [progress]);
+  }, [progress, pose]);
 
   return (
     <div ref={box} className={`${s.box} ${className}`} role="img" aria-label="The Sleet crystal">

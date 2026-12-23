@@ -1,4 +1,4 @@
-.track { height: 220vh; }
+.track { position: relative; z-index: 2; height: 220vh; }
 .stage {
   position: sticky;
   top: 0;
@@ -45,11 +45,23 @@
 .froze { color: transparent; -webkit-text-stroke: 1.5px var(--gilt-300); font-stretch: calc(140% - var(--gust) * 80%); }
 .lead { max-width: 46ch; margin: 28px 0 40px; color: var(--fg-soft); font-size: clamp(17px, 1.3vw, 20px); }
 .crystal { height: min(78vh, 760px); }
-.next { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-.card { width: min(560px, 100%); padding: 40px; background: var(--bark-800); color: var(--snow); border-radius: 4px; }
 @media (max-width: 820px) {
   .stage { grid-template-columns: 1fr; align-content: end; padding-bottom: 84px; }
   .crystal { position: absolute; inset: 62px 0 auto; height: 35svh; }
   .title { font-size: clamp(40px, 12vw, 64px); }
   .lead { margin: 18px 0 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { height: auto; }
+  .stage { position: relative; }
+}
+@media (scripting: none) {
+  .track { height: auto; }
+  .stage { position: relative; }
+}
+/* short phones: a smaller crystal and headline, so they do not meet */
+@media (max-width: 820px) and (max-height: 740px) {
+  .crystal { height: 24svh; }
+  .title { font-size: clamp(30px, 9.2vw, 44px); }
+  .lead { margin: 12px 0 26px; font-size: 15px; line-height: 1.45; }
 }
