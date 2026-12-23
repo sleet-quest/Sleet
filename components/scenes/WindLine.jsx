@@ -7,6 +7,7 @@ import s from './WindLine.module.css';
 
 const DRIFT = 40; // px/s
 const CARRY = 0.35; // share of the scroll speed the wind takes on
+const LEAN = 12; // degrees the words lean at full wind
 const REFRESH = 20_000;
 
 const clockWords = (seconds) => timeWords(newYork(seconds).minutes);
@@ -63,7 +64,6 @@ function Prices({ prices, hidden }) {
 
 export default function WindLine() {
   const root = useRef(null);
-  const line = useRef(null);
   const track = useRef(null);
   const wind = useRef({ x: 0, speed: 0, way: 1, width: 0, held: false });
   const data = usePrices(root);
@@ -72,7 +72,7 @@ export default function WindLine() {
     read() {
       wind.current.width = track.current?.firstElementChild?.offsetWidth ?? 0;
     },
-    draw(_, { dt, moved, calm }) {
+    draw(_, { dt, moved, calm, gust }) {
       const w = wind.current;
       if (!track.current) return;
       if (calm) {
@@ -82,11 +82,10 @@ export default function WindLine() {
       const speed = clamp(moved / dt, -6000, 6000);
       w.speed += (speed - w.speed) * Math.min(1, dt * 7);
       if (Math.abs(moved) > 0.5) w.way = Math.sign(moved);
-      line.current.style.setProperty('--way', w.way);
-      if (w.held || !w.width) return;
-      w.x += w.way * (DRIFT + Math.abs(w.speed) * CARRY) * dt;
+      if (!w.width) return;
+      if (!w.held) w.x += w.way * (DRIFT + Math.abs(w.speed) * CARRY) * dt;
       w.x = ((w.x % w.width) + w.width) % w.width;
-      track.current.style.transform = `translate3d(${(-w.x).toFixed(1)}px, 0, 0)`;
+      track.current.style.transform = `translate3d(${(-w.x).toFixed(1)}px, 0, 0) skewX(${(gust * w.way * LEAN).toFixed(2)}deg)`;
     },
   });
 
@@ -101,7 +100,6 @@ export default function WindLine() {
         <span>New York does not.</span>
       </h2>
       <div
-        ref={line}
         className={s.line}
         role="group"
         aria-label="Live prices. The line stops while it has focus."
@@ -112,7 +110,7 @@ export default function WindLine() {
         onBlur={hold(false)}
       >
         {ready ? (
-          <div ref={track} className={s.track} data-gust>
+          <div ref={track} className={s.track}>
             {[0, 1, 2].map((copy) => <Prices key={copy} prices={data.prices} hidden={copy > 0 || undefined} />)}
           </div>
         ) : (

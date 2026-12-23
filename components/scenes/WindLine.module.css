@@ -17,7 +17,6 @@
 }
 .title span { display: block; }
 .line {
-  --way: 1;
   padding: 18px 0;
   border-block: 1px solid var(--line);
   /* the bark behind the words keeps them readable where they cross the crystal */
@@ -32,7 +31,6 @@
   padding: 0;
   list-style: none;
   font: 400 clamp(26px, 3.6vw, 56px) / 1.2 var(--font-display);
-  transform: skewX(calc(var(--gust) * var(--way) * 12deg));
 }
 .prices li { padding-right: 1.6em; white-space: nowrap; }
 .prices b { font-weight: 800; font-stretch: 75%; }

@@ -67,9 +67,11 @@ export default function Crystal({ progress, pose, className = '' }) {
       parts.base.add(new T.LineSegments(lineGeometry, lineMaterial));
 
       let reach = 5.2;
+      let w = 1;
+      let h = 1;
       const size = () => {
-        const w = host.clientWidth || 1;
-        const h = host.clientHeight || 1;
+        w = host.clientWidth || 1;
+        h = host.clientHeight || 1;
         gl.setSize(w, h, false);
         camera.aspect = w / h;
         // keep the whole mark in frame in tall and wide boxes
@@ -92,8 +94,6 @@ export default function Crystal({ progress, pose, className = '' }) {
       const angles = new T.Euler();
       const spin = { x: 0, y: 0 };
       const arrange = (q, t, drift) => {
-        const w = host.clientWidth || 1;
-        const h = host.clientHeight || 1;
         const px = h / (2 * POSE_DISTANCE * Math.tan((camera.fov * Math.PI) / 360));
         const free = 1 - q.still;
         const sway = Math.sin(t * 0.45) * 0.22 * drift;
@@ -143,7 +143,7 @@ export default function Crystal({ progress, pose, className = '' }) {
         camera.position.z = reach * (1 + open * 0.24); // step back so lifted shards stay in frame
         if (pose) arrange(pose.current, t, drift);
         gl.render(scene, camera);
-        host.dataset.ready = 'true';
+        if (!host.dataset.ready) host.dataset.ready = 'true';
         if (visible && !document.hidden) raf = requestAnimationFrame(draw);
       };
       const wake = () => {

@@ -52,6 +52,7 @@ export default function FrozenClock({ day, weekend }) {
   const root = useRef(null);
   const dial = useRef(null);
   const hand = useRef(null);
+  const turn = useRef(null);
   const ice = useRef(null);
   const number = useRef(null);
   const time = useRef(null);
@@ -112,7 +113,7 @@ export default function FrozenClock({ day, weekend }) {
       const crack = move(q.crack, Number(broken), 0.5);
       const shown = Math.round(move(q.shown, ticks(name), 0.3));
 
-      write('hand', degrees(first + m).toFixed(2), (v) => hand.current.setAttribute('transform', `rotate(${v} ${C} ${C})`));
+      write('hand', degrees(first + m).toFixed(2), (v) => { turn.current.style.transform = `rotate(${v}deg)`; });
       write('ice', `${grow.toFixed(2)} ${crack.toFixed(3)}`, () => {
         [...ice.current.children].forEach((plate, i) => {
           const { away, spin } = plates[i];
@@ -133,7 +134,7 @@ export default function FrozenClock({ day, weekend }) {
       write('number', eth(shown), (v) => { number.current.textContent = v; });
       write('time', timeWords((first + minute) % MINUTES), (v) => { time.current.textContent = v; });
       write('phase', WEATHER_WORDS[name], (v) => { phase.current.textContent = v; });
-      write('why', reason(state), (v) => { why.current.textContent = v; });
+      write('why', `${name} ${start}`, () => { why.current.textContent = reason(state); });
       write('value', minute, (v) => hand.current.setAttribute('aria-valuenow', v));
       write('words', `${timeWords((first + minute) % MINUTES)}, ${WEATHER_WORDS[name]}, limit ${eth(ticks(name))} ETH`,
         (v) => hand.current.setAttribute('aria-valuetext', v));
@@ -190,63 +191,73 @@ export default function FrozenClock({ day, weekend }) {
   return (
     <section ref={root} className={s.track} data-ground="snowfield">
       <div className={s.stage}>
-        <svg ref={dial} className={s.dial} viewBox="0 0 680 680" role="group" aria-label="A 24 hour clock in New York time, drawn as a frozen pond">
-          <defs><clipPath id="pond"><circle cx={C} cy={C} r={POND} /></clipPath></defs>
-          <circle cx={C} cy={C} r="264" className={s.shore} />
-          <circle cx={C} cy={C} r={POND} className={s.water} />
-          <g ref={ice} clipPath="url(#pond)" className={s.ice}>
-            {plates.map((plate, i) => (
-              <g key={i} style={{ transformOrigin: `${C}px ${C}px` }}>
-                <path d={plate.edge} className={s.sheen} style={{ opacity: 0 }} />
-                <path d={plate.edge} className={s.edge} style={{ opacity: 0 }} />
-                {plate.bands.map((d, k) => <path key={k} d={d || undefined} style={{ opacity: 0 }} />)}
-              </g>
-            ))}
-          </g>
-          <g className={s.arcs} data-off={off || undefined}>
-            <path d={arc(degrees(first), closing)} className={s.thaw} />
-            <path d={arc(closing, degrees(first + MINUTES))} className={s.frost} />
-            <circle cx={C} cy={C} r={RING} className={s.deep} />
-          </g>
-          {Array.from({ length: 24 }, (_, h) => {
-            const [x1, y1] = point(degrees(h * 60), 272);
-            const [x2, y2] = point(degrees(h * 60), h % 6 ? 280 : 288);
-            return <line key={h} x1={x1} y1={y1} x2={x2} y2={y2} className={s.tick} />;
-          })}
-          <g className={s.hours}>
-            <text x={C} y="38">noon</text>
-            <text x="636" y={C + 6} textAnchor="start">6 pm</text>
-            <text x={C} y="662">midnight</text>
-            <text x="44" y={C + 6} textAnchor="end">6 am</text>
-          </g>
-          <NowMark />
-          <text x={C} y="268" className={s.example}>Example</text>
-          <text ref={number} x={C} y="364" className={s.number}>{eth(ticks('thaw'))}</text>
-          <text x={C} y="416" className={s.unit}>ETH a day</text>
-          <g
-            ref={hand}
-            role="slider"
-            tabIndex={0}
-            aria-label="Time in New York"
-            aria-valuemin={0}
-            aria-valuemax={MINUTES}
-            aria-valuenow={0}
-            aria-valuetext={`${timeWords(first)}, ${opening.weather}, limit ${eth(ticks(opening.name))} ETH`}
-            transform={`rotate(${degrees(first)} ${C} ${C})`}
-            className={s.hand}
-            onPointerDown={grab}
-            onPointerMove={drag}
-            onPointerUp={release}
-            onPointerCancel={release}
-            onLostPointerCapture={release}
-            onKeyDown={onKey}
-          >
-            <circle cx={C} cy={C - RING} r="46" className={s.reach} />
-            <line x1={C} y1={C - RING} x2={C} y2={C - CLEAR[0] - 14} />
-            <circle cx={C} cy={C - RING} r="24" className={s.focus} />
-            <circle cx={C} cy={C - RING} r="15" className={s.knob} />
-          </g>
-        </svg>
+        {/* One drawing in five sheets, so a turning hand does not make the browser draw the ice again. */}
+        <div ref={dial} className={s.dial} role="group" aria-label="A 24 hour clock in New York time, drawn as a frozen pond">
+          <svg className={s.sheet} viewBox="0 0 680 680">
+            <circle cx={C} cy={C} r="264" className={s.shore} />
+            <circle cx={C} cy={C} r={POND} className={s.water} />
+          </svg>
+          <svg className={s.sheet} viewBox="0 0 680 680">
+            <defs><clipPath id="pond"><circle cx={C} cy={C} r={POND} /></clipPath></defs>
+            <g ref={ice} clipPath="url(#pond)" className={s.ice}>
+              {plates.map((plate, i) => (
+                <g key={i} style={{ transformOrigin: `${C}px ${C}px` }}>
+                  <path d={plate.edge} className={s.sheen} style={{ opacity: 0 }} />
+                  <path d={plate.edge} className={s.edge} style={{ opacity: 0 }} />
+                  {plate.bands.map((d, k) => <path key={k} d={d || undefined} style={{ opacity: 0 }} />)}
+                </g>
+              ))}
+            </g>
+          </svg>
+          <svg className={s.sheet} viewBox="0 0 680 680">
+            <g className={s.arcs} data-off={off || undefined}>
+              <path d={arc(degrees(first), closing)} className={s.thaw} />
+              <path d={arc(closing, degrees(first + MINUTES))} className={s.frost} />
+              <circle cx={C} cy={C} r={RING} className={s.deep} />
+            </g>
+            {Array.from({ length: 24 }, (_, h) => {
+              const [x1, y1] = point(degrees(h * 60), 272);
+              const [x2, y2] = point(degrees(h * 60), h % 6 ? 280 : 288);
+              return <line key={h} x1={x1} y1={y1} x2={x2} y2={y2} className={s.tick} />;
+            })}
+            <g className={s.hours}>
+              <text x={C} y="38">noon</text>
+              <text x="636" y={C + 6} textAnchor="start">6 pm</text>
+              <text x={C} y="662">midnight</text>
+              <text x="44" y={C + 6} textAnchor="end">6 am</text>
+            </g>
+            <NowMark />
+            <text x={C} y="268" className={s.example}>Example</text>
+            <text x={C} y="416" className={s.unit}>ETH a day</text>
+          </svg>
+          <svg className={s.top} viewBox="0 0 680 680">
+            <text ref={number} x={C} y="364" className={s.number}>{eth(ticks('thaw'))}</text>
+          </svg>
+          <svg ref={turn} className={s.top} viewBox="0 0 680 680" style={{ transform: `rotate(${degrees(first)}deg)` }}>
+            <g
+              ref={hand}
+              role="slider"
+              tabIndex={0}
+              aria-label="Time in New York"
+              aria-valuemin={0}
+              aria-valuemax={MINUTES}
+              aria-valuenow={0}
+              aria-valuetext={`${timeWords(first)}, ${opening.weather}, limit ${eth(ticks(opening.name))} ETH`}
+              className={s.hand}
+              onPointerDown={grab}
+              onPointerMove={drag}
+              onPointerUp={release}
+              onPointerCancel={release}
+              onLostPointerCapture={release}
+              onKeyDown={onKey}
+            >
+              <circle cx={C} cy={C - RING} r="46" className={s.reach} />
+              <line x1={C} y1={C - RING} x2={C} y2={C - CLEAR[0] - 14} />
+              <circle cx={C} cy={C - RING} r="24" className={s.focus} />
+              <circle cx={C} cy={C - RING} r="15" className={s.knob} />
+            </g>
+          </svg>
+        </div>
         <div className={s.copy}>
           <h2 className={s.title}>
             <span>The clock cuts</span>
