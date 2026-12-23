@@ -1,0 +1,26 @@
+/* The two kinds of button on the landing page, and a mono label. */
+.solid, .outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.solid { background: var(--copper-600); color: #fff; }
+.solid:hover { background: var(--ember-700); }
+.outline { border-color: var(--fg-soft); background: transparent; color: var(--fg); }
+.outline:hover { border-color: var(--accent); }
+.solid:disabled, .solid[aria-disabled='true'], .outline:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--fg-soft);
+  cursor: not-allowed;
+}
+[data-ground='snowfield'] :is(.solid, .outline):focus-visible { outline-color: var(--copper-600); }
+.overhang { position: absolute; top: calc(100% - 1px); left: 0; display: block; width: 100%; height: 30px; fill: var(--bg); pointer-events: none; }

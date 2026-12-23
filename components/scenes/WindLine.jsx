@@ -112,7 +112,7 @@ export default function WindLine() {
         onBlur={hold(false)}
       >
         {ready ? (
-          <div ref={track} className={s.track}>
+          <div ref={track} className={s.track} data-gust>
             {[0, 1, 2].map((copy) => <Prices key={copy} prices={data.prices} hidden={copy > 0 || undefined} />)}
           </div>
         ) : (

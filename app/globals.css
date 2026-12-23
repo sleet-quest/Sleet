@@ -1,5 +1,8 @@
 * { box-sizing: border-box; }
 html { background: var(--bark-800); }
+/* The engine sets --gust on <html> in every frame. Stopping it here keeps the whole page from being
+   restyled each time; useScene in lib/use-scene.js hands it on to the headings that are on screen. */
+body { --gust: 0; }
 body { margin: 0; color: var(--fg); font: 400 17px/1.55 var(--font-body); }
 h1, h2, p { margin: 0; }
 button { font: inherit; }

@@ -1,21 +1,42 @@
-import CrystalLayer from '../components/scenes/CrystalLayer';
+import CrystalLayer, { FallProvider } from '../components/scenes/CrystalLayer';
 import Hero from '../components/scenes/Hero';
 import WindLine from '../components/scenes/WindLine';
 import Shards from '../components/scenes/Shards';
 import FrozenClock from '../components/scenes/FrozenClock';
-import { tokenAddress } from '../lib/contracts';
+import Pack from '../components/scenes/Pack';
+import Storm from '../components/scenes/Storm';
+import Words from '../components/scenes/Words';
+import Record from '../components/scenes/Record';
+import Checks from '../components/scenes/Checks';
+import ThinIce from '../components/scenes/ThinIce';
+import Ending from '../components/scenes/Ending';
+import Footer from '../components/scenes/Footer';
+import { contractsReady, factory, tokenAddress } from '../lib/contracts';
+import { CONTRACT_SOURCE, onBlockscout } from '../lib/links';
 import { normalDay, weekendAfter } from '../lib/market/words';
 
 export default function Page() {
   const day = normalDay(Math.floor(Date.now() / 1000));
   return (
-    <main>
-      <CrystalLayer>
-        <Hero token={tokenAddress} />
-        <WindLine />
-        <Shards />
-      </CrystalLayer>
-      <FrozenClock day={day} weekend={weekendAfter(day.open)} />
-    </main>
+    <>
+      <main>
+        <FallProvider>
+          <CrystalLayer>
+            <Hero token={tokenAddress} />
+            <WindLine />
+            <Shards />
+          </CrystalLayer>
+          <FrozenClock day={day} weekend={weekendAfter(day.open)} />
+          <Pack />
+          <Storm />
+          <Words />
+          <Record />
+          <Checks deployed={contractsReady} />
+          <ThinIce />
+          <Ending contracts={contractsReady ? onBlockscout(factory.address) : CONTRACT_SOURCE} />
+        </FallProvider>
+      </main>
+      <Footer />
+    </>
   );
 }

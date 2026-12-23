@@ -28,6 +28,19 @@ const arc = (from, to) => `M${point(from, RING).join(' ')}A${RING} ${RING} 0 ${t
 
 const plates = freeze({ c: C, r: POND, clear: CLEAR, from: degrees(960), bands: BANDS });
 
+/** The real time in New York. On its own, so its tick does not redraw the whole pond every second. */
+function NowMark() {
+  const now = useNow();
+  if (now === null) return null;
+  const at = newYork(now).minutes;
+  return (
+    <g transform={`rotate(${degrees(at)} ${C} ${C})`} className={s.now}>
+      <path d={`M${C} 74l-9 -17h18z`} />
+      <title>{`Now: ${timeWords(at)} in New York`}</title>
+    </g>
+  );
+}
+
 function reason({ name, lastClose, nextBell }) {
   if (name === 'thaw') return 'New York is open, so the whole limit is available.';
   if (name === 'frost') return `New York shut at ${timeWords(newYork(lastClose).minutes)}. This example keeps half overnight.`;
@@ -45,7 +58,6 @@ export default function FrozenClock({ day, weekend }) {
   const phase = useRef(null);
   const why = useRef(null);
   const [off, setOff] = useState(false);
-  const now = useNow();
 
   const first = newYork(day.open).minutes;
   const closing = degrees(first + (day.close - day.open) / 60);
@@ -61,6 +73,7 @@ export default function FrozenClock({ day, weekend }) {
     grow: { x: 0, v: 0 },
     crack: { x: 0, v: 0 },
     wrote: {},
+    bands: [],
   };
 
   const write = (key, value, put) => {
@@ -109,7 +122,12 @@ export default function FrozenClock({ day, weekend }) {
           const [sheen, edge, ...bands] = plate.children;
           sheen.style.opacity = (clamp(grow / BANDS) * 0.16).toFixed(3);
           edge.style.opacity = clamp(crack * 12).toFixed(3);
-          bands.forEach((band, k) => { band.style.opacity = clamp(grow - k).toFixed(2); });
+          bands.forEach((band, k) => {
+            const shown = clamp(grow - k).toFixed(2);
+            if (q.bands[i * BANDS + k] === shown) return; // only one or two bands move at a time
+            q.bands[i * BANDS + k] = shown;
+            band.style.opacity = shown;
+          });
         });
       });
       write('number', eth(shown), (v) => { number.current.textContent = v; });
@@ -167,7 +185,6 @@ export default function FrozenClock({ day, weekend }) {
     take(Math.round((last.current.held ?? last.current.minute) / 15) * 15 + step);
   };
 
-  const at = now === null ? null : newYork(now).minutes;
   const opening = marketWords(day.open);
 
   return (
@@ -202,12 +219,7 @@ export default function FrozenClock({ day, weekend }) {
             <text x={C} y="662">midnight</text>
             <text x="44" y={C + 6} textAnchor="end">6 am</text>
           </g>
-          {at !== null && (
-            <g transform={`rotate(${degrees(at)} ${C} ${C})`} className={s.now}>
-              <path d={`M${C} 74l-9 -17h18z`} />
-              <title>{`Now: ${timeWords(at)} in New York`}</title>
-            </g>
-          )}
+          <NowMark />
           <text x={C} y="268" className={s.example}>Example</text>
           <text ref={number} x={C} y="364" className={s.number}>{eth(ticks('thaw'))}</text>
           <text x={C} y="416" className={s.unit}>ETH a day</text>

@@ -1,0 +1,13 @@
+.scene { position: relative; overflow-x: clip; padding: clamp(110px, 18vh, 200px) clamp(20px, 5vw, 80px) clamp(130px, 22vh, 240px); }
+.title {
+  font: 800 clamp(38px, 8.4vw, 140px) / 0.92 var(--font-display);
+  font-stretch: calc(68% - var(--gust) * 18%);
+}
+.list { display: grid; gap: clamp(30px, 6vh, 64px); max-width: 1180px; margin: clamp(50px, 10vh, 110px) 0 0; padding: 0; list-style: none; }
+.list li { position: relative; padding: 18px 22px; margin: 0 -22px; }
+.list p { font: 600 clamp(24px, 3.1vw, 50px) / 1.16 var(--font-display); font-stretch: 86%; text-wrap: pretty; }
+.ice { position: absolute; inset: 0; pointer-events: none; }
+.ice i { position: absolute; inset: 0; background: var(--ice-300); opacity: 0; }
+.ice i:first-child { clip-path: polygon(0 6%, 52% 0, 47% 24%, 55% 46%, 44% 71%, 50% 100%, 1% 95%); }
+.ice i:last-child { background: var(--ice-200); clip-path: polygon(52% 0, 99% 5%, 100% 96%, 50% 100%, 44% 71%, 55% 46%, 47% 24%); }
+@media (max-width: 820px) { .list li { margin: 0 -10px; padding: 14px 10px; } }
