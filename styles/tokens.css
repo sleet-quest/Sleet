@@ -1,0 +1,50 @@
+/* Every colour below was measured from the Sleet logo. Add no new hues. */
+:root {
+  --bark-950: #1c0d08;
+  --bark-900: #241109;
+  --bark-800: #2f1810; /* the logo's own background */
+  --bark-700: #43241a;
+  --ember-900: #561703;
+  --ember-700: #77320d;
+  --copper-600: #954611;
+  --copper-500: #b26321;
+  --copper-400: #c67f3a;
+  --gilt-300: #ecc48f; /* the thin bright edge between facets */
+  --stone-400: #afa799;
+  --ice-500: #bfc4c4;
+  --ice-300: #cbd3d4;
+  --ice-200: #dfe3e2;
+  --ice-100: #eef2f3;
+  --snow: #f7f9fa;
+
+  --bg: var(--bark-800);
+  --fg: var(--snow);
+  --fg-soft: #cdbfb6;
+  --line: rgb(247 249 250 / 0.16);
+  --accent: var(--copper-400);
+
+  --font-display: 'Anybody Variable', 'Arial Narrow', sans-serif;
+  --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-data: 'Martian Mono Variable', ui-monospace, monospace;
+
+  /* set on <html> by the snow engine, 0 to 1 */
+  --gust: 0;
+}
+
+[data-ground='snowfield'] {
+  --bg: var(--ice-100);
+  --fg: var(--bark-900);
+  --fg-soft: #5d4a41;
+  --line: rgb(36 17 9 / 0.18);
+  --accent: var(--copper-600);
+}
+
+[data-ground='ember'] {
+  --bg: #3a140a;
+  --fg-soft: #e0c3ad;
+}
+
+/* The snow engine paints grounds on its back canvas so snow can fall over them.
+   Until it runs, or if it never does, the section paints its own. */
+[data-ground] { background: var(--bg); color: var(--fg); }
+[data-snow-on] [data-ground] { background: transparent; }

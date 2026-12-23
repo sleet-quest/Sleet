@@ -1,0 +1,499 @@
+[
+ {
+  "inputs": [],
+  "name": "BadFlake",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "BadOperator",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "BadText",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotBuilder",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotOperator",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "Retired",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "UnknownAgent",
+  "type": "error"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "builder",
+    "type": "address"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "operator",
+    "type": "address"
+   },
+   {
+    "indexed": false,
+    "internalType": "string",
+    "name": "name",
+    "type": "string"
+   }
+  ],
+  "name": "AgentRegistered",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   }
+  ],
+  "name": "AgentRetired",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "indexed": true,
+    "internalType": "uint32",
+    "name": "version",
+    "type": "uint32"
+   },
+   {
+    "indexed": false,
+    "internalType": "string",
+    "name": "model",
+    "type": "string"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "promptFingerprint",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "string",
+    "name": "uri",
+    "type": "string"
+   }
+  ],
+  "name": "AgentVersion",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "indexed": true,
+    "internalType": "uint32",
+    "name": "version",
+    "type": "uint32"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint256",
+    "name": "index",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "symbol",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint16",
+    "name": "weightBps",
+    "type": "uint16"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint128",
+    "name": "priceE8",
+    "type": "uint128"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "reasonHash",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint40",
+    "name": "at",
+    "type": "uint40"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "pack",
+    "type": "bytes32"
+   }
+  ],
+  "name": "Flake",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "operator",
+    "type": "address"
+   }
+  ],
+  "name": "OperatorChanged",
+  "type": "event"
+ },
+ {
+  "inputs": [],
+  "name": "FULL_WEIGHT",
+  "outputs": [
+   {
+    "internalType": "uint16",
+    "name": "",
+    "type": "uint16"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_MODEL",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_NAME",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_URI",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   }
+  ],
+  "name": "agent",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "address",
+      "name": "builder",
+      "type": "address"
+     },
+     {
+      "internalType": "address",
+      "name": "operator",
+      "type": "address"
+     },
+     {
+      "internalType": "uint32",
+      "name": "version",
+      "type": "uint32"
+     },
+     {
+      "internalType": "uint40",
+      "name": "registeredAt",
+      "type": "uint40"
+     },
+     {
+      "internalType": "bool",
+      "name": "retired",
+      "type": "bool"
+     },
+     {
+      "internalType": "string",
+      "name": "name",
+      "type": "string"
+     }
+    ],
+    "internalType": "struct SleetRegistry.Agent",
+    "name": "",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "agentCount",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint32",
+    "name": "",
+    "type": "uint32"
+   }
+  ],
+  "name": "flakeCount",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "bytes32",
+    "name": "symbol",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "uint16",
+    "name": "weightBps",
+    "type": "uint16"
+   },
+   {
+    "internalType": "uint128",
+    "name": "priceE8",
+    "type": "uint128"
+   },
+   {
+    "internalType": "bytes32",
+    "name": "reasonHash",
+    "type": "bytes32"
+   }
+  ],
+  "name": "logFlake",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "index",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "string",
+    "name": "name",
+    "type": "string"
+   },
+   {
+    "internalType": "string",
+    "name": "model",
+    "type": "string"
+   },
+   {
+    "internalType": "bytes32",
+    "name": "promptFingerprint",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "string",
+    "name": "uri",
+    "type": "string"
+   },
+   {
+    "internalType": "address",
+    "name": "operator",
+    "type": "address"
+   }
+  ],
+  "name": "register",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   }
+  ],
+  "name": "retire",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "string",
+    "name": "model",
+    "type": "string"
+   },
+   {
+    "internalType": "bytes32",
+    "name": "promptFingerprint",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "string",
+    "name": "uri",
+    "type": "string"
+   }
+  ],
+  "name": "revise",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "agentId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "address",
+    "name": "operator",
+    "type": "address"
+   }
+  ],
+  "name": "setOperator",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint32",
+    "name": "",
+    "type": "uint32"
+   }
+  ],
+  "name": "snowpack",
+  "outputs": [
+   {
+    "internalType": "bytes32",
+    "name": "",
+    "type": "bytes32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ }
+]

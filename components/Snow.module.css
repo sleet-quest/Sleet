@@ -1,0 +1,25 @@
+.back,
+.front {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.back { z-index: 0; }
+.page { position: relative; z-index: 1; }
+/* Under the wallet modal, which Reown renders at a far higher z-index. */
+.front { z-index: 30; }
+.toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--fg);
+  font: 500 12px/1 var(--font-data);
+  cursor: pointer;
+}
+.toggle:hover { border-color: var(--accent); }

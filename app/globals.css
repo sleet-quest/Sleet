@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+html { background: var(--bark-800); }
+body { margin: 0; color: var(--fg); font: 400 17px/1.55 var(--font-body); }
+h1, h2, p { margin: 0; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--gilt-300); outline-offset: 3px; }
+
+/* The opening's first frame: plain frost until components/Opening.jsx has its canvas ready.
+   The attribute is set and always removed by lib/opening/script.js. */
+html[data-opening='wait']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--ice-200);
+  opacity: 0.92;
+}

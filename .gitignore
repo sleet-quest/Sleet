@@ -1,0 +1,16 @@
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.vercel
+*.log
+*.pem
+*.key
+contracts/test/art.json
+
+# Kept on the owner's computer, not in the public repo
+/prompts/
+/CLAUDE.md
+/AGENTS.md
+/START HERE - Sleet guide.md
