@@ -18,7 +18,7 @@ export default function Bar() {
   return (
     <header className={s.bar}>
       <a href="/" className={s.brand}><img src="/sleet-logo.png" alt="" width="22" height="34" />Sleet</a>
-      <nav aria-label="App"><a href="/app">Vaults</a><a href="/agents">Agents</a><a href="/paper">Paper run</a></nav>
+      <nav aria-label="App"><a href="/app">Vaults</a><a href="/agents">Agents</a><a href="/paper">Paper run</a><a href="/docs">Docs</a></nav>
       <WalletButton className={s.wallet} />
     </header>
   );

@@ -1,0 +1,14 @@
+{
+  "name": "sleet-cli",
+  "version": "0.1.0",
+  "description": "Read Sleet vaults, the market clock and agent records on Robinhood Chain. Read-only: it never asks for a key.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "sleet": "bin/sleet.js" },
+  "files": ["bin", "src"],
+  "scripts": { "test": "node --test" },
+  "repository": { "type": "git", "url": "git+https://github.com/sleet-quest/Sleet.git", "directory": "packages/cli" },
+  "keywords": ["sleet", "robinhood-chain", "vault", "ai-agents"],
+  "dependencies": { "viem": "^2.58.15" },
+  "engines": { "node": ">=20.9" }
+}
