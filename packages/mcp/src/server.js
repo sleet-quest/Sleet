@@ -2,7 +2,10 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { formatUnits, zeroAddress } from 'viem';
 import { z } from 'zod';
-import { checkSpend, cleanText, explain, readAddress, readAgent, readAgentId, readPhase, readVault, tickerOf } from './core.js';
+import { checkSpend, cleanText, explain, readAddress, readAgent, readAgentId, readPhase, readVault, SleetError, tickerOf } from './core.js';
+
+// The website serves these same tools at /mcp. It takes the SDK from here, so both sides always hold one copy of it.
+export { createMcpHandler, isJsonContentType, readRequestBody } from '@modelcontextprotocol/server';
 
 export const VERSION = '0.1.0';
 const VERSIONS_SHOWN = 20;
@@ -68,14 +71,33 @@ async function agentRecord(ctx, { agent_id: id }) {
   };
 }
 
-export function createServer(ctx) {
+/** Runs one tool for at most `ms`. After that its answer is an error and it can start no further read. */
+async function within(ms, ctx, read) {
+  if (!ms) return read(ctx);
+  const late = new SleetError(`This took longer than ${ms / 1000} seconds, so it was stopped. Try again in a moment.`);
+  late.name = 'TimeoutError'; // core.js does not retry after one of these
+  let over = false;
+  let timer;
+  const client = new Proxy(ctx.client, {
+    get: (target, key) => (typeof target[key] === 'function' ? async (...args) => { if (over) throw late; return target[key](...args); } : target[key]),
+  });
+  const limit = new Promise((_, fail) => { timer = setTimeout(() => { over = true; fail(late); }, ms); });
+  try {
+    return await Promise.race([read({ ...ctx, client }), limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** `ms` is the most time one tool may take. Without it there is no limit but the RPC's own. */
+export function createServer(ctx, { ms } = {}) {
   const server = new McpServer({ name: 'sleet-mcp', version: VERSION }, { instructions: INSTRUCTIONS });
   const add = (name, title, description, shape, read) => server.registerTool(name, {
     title, description, inputSchema: z.strictObject(shape),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }, async (input) => {
     try {
-      const result = await read(ctx, input);
+      const result = await within(ms, ctx, (c) => read(c, input));
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
     } catch (error) {
       return { isError: true, content: [{ type: 'text', text: explain(error) }] };
