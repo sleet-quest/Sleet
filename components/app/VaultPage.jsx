@@ -8,6 +8,7 @@ import { chain } from '../../lib/wallet/config';
 import AddAgent from './AddAgent';
 import Agents from './Agents';
 import History from './History';
+import WrongWallet from './WrongWallet';
 import { Deposit, Withdraw } from './Money';
 import { Act, TxStrip } from './Writer';
 import { ETH, useAgents, useReads, useStand, useTokens, useVault } from './use-chain';
@@ -75,6 +76,7 @@ function Vault({ address, draft, dropped }) {
         {v.stale && <p className={s.notice} role="status">The chain is not answering just now. These are the last numbers we read, and they may be old.</p>}
         <Bell v={v} policies={policies} />
         <p className={s.full}>Vault address: {address}. Owner: {v.owner}{account === v.owner ? ' (you)' : ''}.</p>
+        {account && account !== v.owner && <WrongWallet owner={v.owner} account={account} />}
         <div className={s.money}>
           <Deposit {...shared} />
           <Withdraw {...shared} />

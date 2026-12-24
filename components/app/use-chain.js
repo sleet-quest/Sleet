@@ -39,7 +39,7 @@ export function useStand(owner) {
   if (!contractsReady) reason = 'Contracts are not deployed yet.';
   else if (!address) reason = status === 'connecting' || status === 'reconnecting' ? 'Looking for your wallet.' : 'Connect a wallet first.';
   else if (chainId !== chain.id) reason = 'Switch to Robinhood Chain first.';
-  else if (owner && getAddress(owner) !== getAddress(address)) reason = `Only the owner can change this vault. Connect ${owner}.`;
+  else if (owner && getAddress(owner) !== getAddress(address)) reason = 'Only the owner can change this vault.';
   return { address: address ? getAddress(address) : null, reason };
 }
 

@@ -72,11 +72,46 @@
 .app[aria-current] { border-color: var(--gilt-300); }
 .toggle, .sheet { display: none; }
 
+/* the chain beside the address, its menu, and what stands there when the wallet is on another network */
+.chain { position: relative; }
+.chain img { flex: none; border: 1px solid var(--line); border-radius: 3px; }
+.chain .item { color: var(--fg); }
+.chain .drop { right: 0; left: auto; width: 330px; padding: 16px; }
+.on { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; line-height: 1.3; }
+.on span { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--gilt-300); font-size: 14px; }
+.on svg { width: 12px; height: 10px; }
+.on path { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.about { margin: 12px 0 6px; color: var(--fg-soft); font-size: 14px; line-height: 1.4; }
+.chain .drop a { margin: 0 -8px -8px; padding-inline: 8px; }
+.wrong { position: relative; display: flex; align-items: center; gap: 12px; }
+.wrong b { color: var(--gilt-300); font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.wrong .wallet { max-width: none; border-color: transparent; background: var(--copper-600); color: #fff; }
+.wrong .wallet:hover { background: var(--ember-700); }
+.said { position: absolute; top: calc(100% + 16px); right: 0; width: min(320px, 100vw - 40px); margin: 0; padding: 14px 16px; border: 1px solid var(--accent); border-radius: 6px; background: var(--night-900); font-size: 15px; line-height: 1.45; }
+
 @media (max-width: 1040px) {
   .bar { gap: 14px; }
   .item { padding: 0 8px; }
   .item[aria-current]::after, .item[data-here]::after { inset-inline: 8px; }
   .wallet, .app { padding: 0 13px; }
+}
+/* a connected wallet takes more of the bar, so the bar is tighter then; under 1280px there is room for the logo only */
+@media (min-width: 960px) and (max-width: 1420px) {
+  .bar:has(.chain, .wrong) { gap: 14px; }
+  .bar:has(.chain, .wrong) .item { padding: 0 8px; }
+  .bar:has(.chain, .wrong) .nav .item::after { inset-inline: 8px; }
+  .wrong .wallet { padding: 0 12px; font-size: 14px; }
+}
+@media (min-width: 960px) and (max-width: 1279.98px) {
+  .bar:has(.chain, .wrong) { gap: 10px; }
+  .bar:has(.chain, .wrong) .item { padding: 0 5px; }
+  .bar:has(.chain, .wrong) .nav .item::after { inset-inline: 5px; }
+  .chain .item svg { display: none; }
+  .chain + .wallet { padding: 0 8px; font-size: 14px; }
+  .chainName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wrong { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .wrong b { font-size: 12px; }
+  .wrong .wallet { max-width: 150px; min-height: 42px; }
 }
 /* the whole bar with the snow button, and room for a connected wallet */
 @media (min-width: 960px) and (max-width: 1010px) {
@@ -119,6 +154,23 @@
   .wallet { max-width: 142px; padding: 0 11px; font-size: 14px; }
   .toggle { padding: 0 11px; font-size: 14px; }
 }
+@media (min-width: 960px) and (max-width: 1060px) { .bar:has(.chain, .wrong) .brand { gap: 0; font-size: 0; } }
+/* on a phone and a small tablet: the logo without its name, and the menu across the page */
+@media (max-width: 819.98px) {
+  .chain { position: static; margin-inline: -7px; }
+  .chain .item { justify-content: center; min-width: 44px; padding: 0; }
+  .chain .item svg { display: none; }
+  .chain .drop { right: var(--gutter); left: var(--gutter); width: auto; }
+  .chainName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .chain + .wallet { padding: 0 8px; }
+  .bar:has(.wrong) .brand { gap: 0; font-size: 0; }
+  .wrong { position: static; flex-direction: column; align-items: flex-start; gap: 1px; }
+  .wrong b { font-size: 12px; }
+  .wrong .wallet { min-height: 44px; }
+  .said { top: calc(100% + 4px); right: var(--gutter); left: var(--gutter); width: auto; }
+}
+@media (max-width: 389.98px) { .bar:has(.chain) .brand { gap: 0; font-size: 0; } }
+@media (max-width: 359.98px) { .wrong .wallet { max-width: 142px; font-size: 13px; } }
 @media (max-width: 310px) { .brand { gap: 0; font-size: 0; } .bar { gap: 6px; } .wallet, .toggle { min-width: 0; padding: 0 7px; font-size: 13px; } }
 /* Without JavaScript the menus open on hover and focus, and the phone gets the whole list on the page. */
 @media (scripting: none) {

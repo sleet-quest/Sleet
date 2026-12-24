@@ -49,7 +49,11 @@ export function Withdraw({ v, contract, stop, tokens }) {
     ?? (!asset ? 'Reading this token.' : asset.decimals === null || asset.balance === null ? 'This address does not answer like a token.' : null) : null;
   const usable = asset && !tokenProblem && asset.decimals !== null && asset.balance !== null;
   const amount = usable ? parseAmount(text, asset.decimals) : null;
-  const amountWrong = usable ? amountProblem(text, asset.decimals) ?? (amount > asset.balance ? `The vault holds ${money(asset.balance, asset)}.` : null) : null;
+  // an empty vault is said before any amount is typed: no amount would work
+  const emptyVault = v.balance === 0n && Object.values(tokens).every((t) => t.asset === zeroAddress || t.balance === 0n);
+  const none = !usable || asset.balance > 0n ? null
+    : pick === zeroAddress && emptyVault ? 'This vault is empty. Deposit first.' : `The vault holds no ${bare ? 'units of this token' : asset.symbol}.`;
+  const amountWrong = none ?? (usable ? amountProblem(text, asset.decimals) ?? (amount > asset.balance ? `The vault holds ${money(asset.balance, asset)}.` : null) : null);
   const toWrong = addressProblem(to, { [v.address]: 'The vault cannot pay itself.' });
   const receiver = readAddress(to);
   const problem = tokenProblem ?? (usable ? null : 'This token could not be read.') ?? amountWrong ?? toWrong;
@@ -74,7 +78,7 @@ export function Withdraw({ v, contract, stop, tokens }) {
           Token {pick}. {bare ? 'It does not say how many decimals it has, so the amount is in its smallest unit.' : `It calls itself “${asset.symbol}”; anyone can choose that name.`}
         </p>
       )}
-      <TextField label="Amount" unit={bare ? 'smallest unit' : usable ? asset.symbol : ''} inputMode="decimal" maxLength={60} value={text} onChange={setText} problem={text ? amountWrong : null} hint={usable ? `The vault holds ${money(asset.balance, asset)}.` : null} />
+      <TextField label="Amount" unit={bare ? 'smallest unit' : usable ? asset.symbol : ''} inputMode="decimal" maxLength={60} value={text} onChange={setText} problem={text || none ? amountWrong : null} hint={usable ? `The vault holds ${money(asset.balance, asset)}.` : null} />
       {usable && asset.balance > 0n && <button type="button" className={s.plain} onClick={() => setText(formatUnits(asset.balance, asset.decimals))}>Use the whole balance</button>}
       <TextField label="To" maxLength={60} value={to} onChange={setTo} problem={toWrong} hint={receiver === v.owner ? 'This is the owner’s wallet.' : 'This is not the owner’s wallet. A payment cannot be called back.'} />
       <Act

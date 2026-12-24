@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import Footer from '../../components/scenes/Footer';
 import SiteHeader from '../../components/SiteHeader';
-import WalletButton from '../../components/WalletButton';
+import HeaderWallet from '../../components/HeaderWallet';
 import WalletProvider from '../../components/WalletProvider';
 import { WriterProvider } from '../../components/app/Writer';
 
@@ -11,7 +11,7 @@ export default async function AppLayout({ children }) {
   return (
     <WalletProvider cookie={cookie}>
       <WriterProvider>
-        <SiteHeader Wallet={WalletButton} />
+        <SiteHeader Wallet={HeaderWallet} />
         {children}
         <Footer />
       </WriterProvider>

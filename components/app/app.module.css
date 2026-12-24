@@ -65,7 +65,19 @@
 .stop { color: var(--fg-soft); overflow-wrap: anywhere; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .notice { max-width: 76ch; padding-left: 14px; border-left: 3px solid var(--accent); }
-.made { margin-top: 24px; overflow-wrap: anywhere; font-weight: 600; }
+.ready { display: grid; justify-items: start; gap: 12px; margin-bottom: 36px; padding-left: 18px; border-left: 3px solid var(--accent); overflow-wrap: anywhere; }
+.ready h2 { margin: 0; scroll-margin-top: 220px; font: 750 clamp(26px, 2.8vw, 40px) / 1.05 var(--font-display); font-stretch: 100%; }
+.ready h2:focus { outline: none; }
+.section .ready > a { color: #fff; }
+.count { margin-bottom: 14px; font-weight: 600; }
+.late { flex-basis: 100%; max-width: 60ch; }
+.wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; margin-top: 60px; padding: 22px 26px; border: 1px solid var(--accent); border-radius: 6px; background: var(--night-700); }
+.wallet h2 { margin-bottom: 8px; font: 750 clamp(22px, 2vw, 30px) / 1.1 var(--font-display); font-stretch: 100%; }
+.wallet dl { display: flex; flex-wrap: wrap; gap: 4px 32px; margin: 12px 0 0; font: 400 14px/1.6 var(--font-data); }
+.wallet dl div { display: flex; gap: 10px; }
+.wallet dt { color: var(--fg-soft); }
+.wallet dd { margin: 0; }
+.wallet + .money { margin-top: 32px; }
 
 .vaults, .agents, .addresses, .history, .steps, .facts { margin: 0; padding: 0; list-style: none; }
 .vaults { display: grid; gap: 30px; margin-top: 40px; }

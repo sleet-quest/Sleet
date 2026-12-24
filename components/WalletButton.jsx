@@ -1,17 +1,26 @@
 'use client';
-import { useAppKit, useAppKitAccount, useAppKitNetwork } from '@reown/appkit/react';
+import { useAppKit, useAppKitAccount } from '@reown/appkit/react';
+import { useAccount } from 'wagmi';
 import { chain } from '../lib/wallet/config';
+import { useSwitch } from '../lib/wallet/use-switch';
 
+/** Connect, switch or account: the one step that is next. The header shows more, in HeaderWallet. */
 export default function WalletButton({ className }) {
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
-  const { chainId, switchNetwork } = useAppKitNetwork();
+  const { chainId } = useAccount();
+  const { toChain, said } = useSwitch();
 
   if (!isConnected) {
     return <button type="button" className={className} onClick={() => open()}>Connect wallet</button>;
   }
-  if (Number(chainId) !== chain.id) {
-    return <button type="button" className={className} onClick={() => switchNetwork(chain)}>Switch to Robinhood Chain</button>;
+  if (chainId !== chain.id) {
+    return (
+      <>
+        <button type="button" className={className} onClick={toChain}>Switch to Robinhood Chain</button>
+        <span role="status">{said}</span>
+      </>
+    );
   }
   return (
     <button type="button" className={className} onClick={() => open({ view: 'Account' })}>

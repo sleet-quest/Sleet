@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useAppKit } from '@reown/appkit/react';
-import WalletButton from './WalletButton';
+import HeaderWallet from './HeaderWallet';
 import WalletProvider from './WalletProvider';
 
 /** Finishes the press that loaded this file, and leaves the focus where it was. */
@@ -15,7 +15,7 @@ function Button({ className, open }) {
     box.current.querySelector('button')?.focus();
     show();
   }, [open, show]);
-  return <span ref={box} style={{ display: 'contents' }}><WalletButton className={className} /></span>;
+  return <span ref={box} style={{ display: 'contents' }}><HeaderWallet className={className} /></span>;
 }
 
 export default function LateWalletLive(props) {

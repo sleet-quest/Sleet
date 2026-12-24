@@ -12,6 +12,8 @@ createAppKit({
   adapters: [wagmiAdapter],
   networks,
   defaultNetwork: chain,
+  chainImages: { [chain.id]: '/chains/robinhood.svg' }, // AppKit has no picture for 4663
+  allowUnsupportedChain: true, // on another chain our header says so and switches; AppKit's own window would cover it
   projectId,
   metadata: {
     name: 'Sleet',
@@ -19,7 +21,8 @@ createAppKit({
     url: siteUrl, // must equal the real domain or wallets show a warning
     icons: [`${siteUrl}/icon.png`],
   },
-  features: { analytics: false, email: false, socials: [], swaps: false, onramp: false },
+  // no send or receive: money moves only through our own Deposit and Withdraw
+  features: { analytics: false, email: false, socials: [], swaps: false, onramp: false, send: false, receive: false },
   themeMode: 'dark',
   themeVariables: {
     // our own font: without it AppKit fetches eight files, and each one lays the whole page out again

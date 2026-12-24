@@ -1,6 +1,5 @@
 'use client';
-import { useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { isAddressEqual, parseEventLogs } from 'viem';
 import { contractsReady, factory } from '../../lib/contracts';
 import { FIELDS } from '../../lib/assist-parse';
@@ -11,6 +10,7 @@ import { WEATHER_WORDS } from '../../lib/market/words';
 import { PHASES } from '../../lib/market/clock';
 import WalletButton from '../WalletButton';
 import Overhang from '../scenes/Overhang';
+import VaultLink from './VaultLink';
 import { Act, TxStrip } from './Writer';
 import { ETH, isActive, useAgents, useReads, useStand, useVault } from './use-chain';
 import s from './app.module.css';
@@ -27,7 +27,7 @@ function Row({ address, draft }) {
   const state = { reading: 'Reading', failed: 'Could not read' }[v.step];
   return (
     <li className={s.vault}>
-      <Link href={withDraft(address, draft)} title={address}>{short(address)}</Link>
+      <VaultLink href={withDraft(address, draft)} title={address} opening={`Opening ${short(address)}`}>{short(address)}</VaultLink>
       <dl>
         <div><dt>Balance</dt><dd>{state ?? money(v.balance, ETH)}{v.stale && !state && ', may be old'}</dd></div>
         <div><dt>State</dt><dd>{state ?? (v.frozen ? 'frozen' : 'open')}</dd></div>
@@ -46,9 +46,24 @@ function Vaults({ account, draft }) {
   return <ul className={s.vaults}>{vaults.map((address) => <Row key={address} address={address} draft={draft} />)}</ul>;
 }
 
-function Create({ stop, account, draft }) {
+/** What to do right after a vault is made. It stands above the list and takes the focus, so the page goes to it. */
+function Ready({ address, draft }) {
+  const title = useRef(null);
+  useEffect(() => title.current.focus(), []);
+  return (
+    <div className={s.ready}>
+      <h2 ref={title} tabIndex={-1}>Your vault is ready</h2>
+      <p>Its address is {address}. It is empty until you deposit.</p>
+      <VaultLink className={s.solid} href={withDraft(address, draft)} opening="Opening the new vault">Open the new vault</VaultLink>
+    </div>
+  );
+}
+
+function Create({ stop, account, made, onMade }) {
   const { step, values: [cap] } = useReads(contractsReady ? [at('ethCap')] : []);
-  const [made, setMade] = useState(null);
+  const mine = useReads(contractsReady && account && !stop ? [at('vaultsOf', [account]), at('MAX_VAULTS')] : []);
+  const [vaults, most] = mine.values;
+  const full = vaults && vaults.length >= most;
   return (
     <section className={s.section} data-ground="snowfield">
       <h2>Create a vault</h2>
@@ -60,18 +75,18 @@ function Create({ stop, account, draft }) {
         </li>
         <li><b>The code is unaudited.</b> Nobody outside has checked it, and a deployed vault cannot be patched. Use an amount you can lose.</li>
       </ul>
+      {vaults && <p className={s.count}>This wallet has {vaults.length} of the {String(most)} vaults it may have.</p>}
       <Act
-        label="Create a vault" stop={stop}
+        label="Create a vault" quiet={Boolean(made || vaults?.length)} stop={stop ?? (full ? 'This wallet cannot create another vault.' : null)}
         say={account && `Create a new, empty vault that only ${account} can ever own. It moves no money.`}
         make={() => ({
           call: { ...factory, functionName: 'createVault' },
           onReceipt: ({ logs }) => {
             const [event] = parseEventLogs({ abi: factory.abi, eventName: 'VaultCreated', logs: logs.filter((l) => isAddressEqual(l.address, factory.address)) });
-            if (event) setMade(event.args.vault);
+            if (event) onMade(event.args.vault);
           },
         })}
       />
-      {made && <p className={s.made}>Your vault is {made}. <Link href={withDraft(made, draft)}>Open the new vault</Link></p>}
       <Overhang />
     </section>
   );
@@ -79,6 +94,8 @@ function Create({ stop, account, draft }) {
 
 export default function VaultList({ draft, dropped }) {
   const { address, reason } = useStand();
+  const [made, setMade] = useState(null); // { owner, vault }
+  const mine = made && made.owner === address ? made.vault : null;
   const looking = reason === 'Looking for your wallet.';
   return (
     <main className={s.main}>
@@ -91,6 +108,7 @@ export default function VaultList({ draft, dropped }) {
             {dropped.length > 0 && ` We could not read the ${listWords(dropped.map((f) => FIELD_WORDS[f]), 'and')} in the link.`}
           </p>
         )}
+        {mine && <Ready key={mine} address={mine} draft={draft} />}
         {!contractsReady ? <p>Contracts are not deployed yet.</p>
           : looking ? <p>{reason}</p>
             : reason ? (
@@ -101,7 +119,7 @@ export default function VaultList({ draft, dropped }) {
             ) : <Vaults account={address} draft={draft} />}
         <noscript><p>This page reads the chain in your browser, so it needs JavaScript.</p></noscript>
       </section>
-      <Create key={address} stop={reason} account={address} draft={draft} />
+      <Create key={address} stop={reason} account={address} made={mine} onMade={(vault) => setMade({ owner: address, vault })} />
     </main>
   );
 }
