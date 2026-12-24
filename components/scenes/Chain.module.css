@@ -1,0 +1,14 @@
+.chain { grid-column: 1 / -1; }
+.panel { composes: panel from './shared.module.css'; overflow: clip; }
+.view { height: clamp(300px, 50vh, 460px); }
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 40px; padding: 20px 26px 22px; border-top: 1px solid var(--line); }
+.foot p { max-width: 68ch; min-height: 3.1em; }
+.act { display: flex; align-items: center; gap: 16px; }
+.act span { color: var(--gilt-300); font: 500 13px/1 var(--font-data); }
+.button { composes: solid from './shared.module.css'; min-width: 164px; }
+@media (max-width: 820px) {
+  .view { height: 280px; }
+  .foot { grid-template-columns: minmax(0, 1fr); padding: 18px 20px 20px; }
+  .foot p { min-height: 6.2em; }
+  .act { justify-content: space-between; }
+}

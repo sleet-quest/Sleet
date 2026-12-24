@@ -1,19 +1,24 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { parseAmount, showAmount } from '../../lib/amount';
 import { VERDICTS } from '../../lib/contracts';
 import { afterSpend, available, check, scaled, spentToday } from '../../lib/vault-rules';
+import { blockStill } from '../../lib/stage/block';
+import { useScene } from '../../lib/use-scene';
 import Rise from '../Rise';
+import Scene3D, { Still } from '../Scene3D';
 import Overhang from './Overhang';
 import s from './Pack.module.css';
 
 const MILLI = 10n ** 15n; // the sliders move in steps of 0.001 ETH
-const TOP = 50; // the tallest bank, 0.05 ETH a day
+const TOP = 50; // the tallest block, 0.05 ETH a day
 const HOLDS = 250n * MILLI;
 const START = 1_798_050_000; // any fixed moment works; "Next day" adds 24 hours
 const DAY = 86_400;
 const MARKETS = ['Open', 'Shut overnight', 'Weekend or holiday'];
-const LANDINGS = [24, 58, 41, 74];
+const FROST = [0, 0.6, 0.95]; // how far up the sides the frost creeps
+const STILL = [900, 380];
+const loadBlock = () => import('../../lib/stage/block');
 const FRESH = { spentToday: 0n, spentTotal: 0n, day: 0 };
 
 const eth = (value) => showAmount(value, 4);
@@ -42,20 +47,16 @@ function Slider({ label, show, ...rest }) {
   );
 }
 
-const Bank = () => (
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 100V3.4C7 1 13 .6 21 1.8S35 4 43 2.6 57 0 66 .9 80 4.2 88 3 97 1.6 100 2.2V100Z" className={s.snow} />
-    <path d="M0 100V34C16 30 27 37 42 33S71 29 82 33 95 34 100 31V100Z" className={s.shade} />
-  </svg>
-);
-
 export default function Pack() {
   const [limits, setLimits] = useState({ perSpend: 5, perDay: 20, total: 200, night: 50, weekend: 0 });
   const [phase, setPhase] = useState(0);
   const [days, setDays] = useState(0);
   const [spent, setSpent] = useState({ ...FRESH, balance: HOLDS });
   const [amount, setAmount] = useState('0.004');
-  const [said, setSaid] = useState(null); // { id, verdict, cut?, flake? }
+  const [said, setSaid] = useState(null); // { id, verdict }
+  const [covered, setCovered] = useState(false); // the 3D block is up, so the still one can rest
+  const box = useRef(null);
+  const tries = useRef(0);
   const amountId = useId();
   const saidId = useId();
 
@@ -84,6 +85,12 @@ export default function Pack() {
     };
   };
   const { limit, rest, high, wide } = picture(vault);
+  const look = { high, open: limits.perDay / TOP, wide, frost: FROST[phase] };
+  const scene = useRef({ ...look, turn: 0, event: null });
+  useEffect(() => { Object.assign(scene.current, look); });
+  useScene(box, { draw(progress) { scene.current.turn = progress; } });
+  const paths = useRef(null);
+  if (!covered || !paths.current) paths.current = blockStill(look, ...STILL);
 
   const change = (name) => (e) => {
     setLimits(settle(limits, name, Number(e.target.value)));
@@ -91,7 +98,8 @@ export default function Pack() {
   };
   const tryIt = (e) => {
     e.preventDefault();
-    const id = (said?.id ?? 0) + 1;
+    tries.current += 1; // its own count: `said` is cleared when a control moves
+    const id = tries.current;
     const value = parseAmount(amount);
     if (value === null) {
       setSaid({ id, text: 'Write the amount like 0.004, with a point.' });
@@ -99,13 +107,14 @@ export default function Pack() {
     }
     const verdict = check(vault, value, phase, now);
     if (verdict !== 0) {
-      const x = LANDINGS[id % LANDINGS.length];
-      setSaid({ id, verdict, flake: { x, y: x / 100 < wide ? high * 100 : 0 } });
+      setSaid({ id, verdict });
+      scene.current.event = { id, crack: true };
       return;
     }
     const next = afterSpend(vault, value, now);
     setSpent({ balance: next.balance, spentToday: next.policy.spentToday, spentTotal: next.policy.spentTotal, day: next.policy.day });
-    setSaid({ id, verdict, cut: { from: picture(next).wide, to: wide, high } });
+    setSaid({ id, verdict });
+    scene.current.event = { id, cut: { from: wide, to: picture(next).wide } };
   };
   const nextDay = () => { setDays(days + 1); setSaid(null); };
   const again = () => { setSpent({ ...FRESH, balance: HOLDS }); setSaid(null); };
@@ -141,29 +150,19 @@ export default function Pack() {
       <Rise className={s.bench} delay={270}>
         <div className={s.window} data-snow="12">
           <p className={s.left}><span>Left today</span> <b>{eth(rest)}</b> of {eth(limit)} ETH</p>
-          <div className={s.glass} aria-hidden="true">
-          {[10, 20, 30, 40].map((n) => <i key={n} className={s.mark} style={{ bottom: `${(n / TOP) * 100}%` }}>{milli(n)}</i>)}
-          <div className={s.air}>
-            <div className={s.keep} style={{ transform: `translateX(${(wide - 1) * 100}%)` }}>
-              <div className={s.hold} style={{ transform: `translateX(${(1 - wide) * 100}%)` }}>
-                <div className={s.bank} style={{ transform: `translateY(${(1 - high) * 100}%)` }}><Bank /></div>
-              </div>
-            </div>
-            <i className={s.open} style={{ transform: `translateY(${(1 - limits.perDay / TOP) * 100}%)` }} />
-            {said?.cut && (
-              <div key={said.id} className={s.slab} style={{ left: `${said.cut.from * 100}%`, width: `${(said.cut.to - said.cut.from) * 100}%`, height: `${said.cut.high * 100}%` }} />
-            )}
-            {said?.flake && (
-              <div key={said.id} className={s.fall} style={{ left: `${said.flake.x}%`, bottom: `${said.flake.y}%` }}>
-                <svg viewBox="-24 -24 48 48">
-                  {[0, 60, 120, 180, 240, 300].map((a) => <path key={a} d="M0 0V-21M0-11L6-17M0-11L-6-17" transform={`rotate(${a})`} />)}
-                </svg>
-              </div>
-            )}
+          <div ref={box}>
+            <Scene3D
+              className={s.ice} state={scene} load={loadBlock} onReady={setCovered}
+              label={`A block of ice on a copper base. Its height is today’s limit, ${eth(limit)} ETH, and its width is the ${eth(rest)} ETH of it that is left.`}
+            >
+              <Still paths={paths.current} w={STILL[0]} h={STILL[1]} />
+            </Scene3D>
           </div>
-          </div>
-          <div className={s.shelf} />
         </div>
+        <p className={s.key}>
+          The block is as tall as today’s limit and as wide as what is left of it.
+          {phase > 0 && limits.perDay > 0 && <> The gilt outline is the limit while New York is open, {milli(limits.perDay)} ETH.</>}
+        </p>
 
         <form className={s.try} onSubmit={tryIt} noValidate>
           <label htmlFor={amountId}>Amount to try, in ETH</label>

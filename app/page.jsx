@@ -21,7 +21,8 @@ import { normalDay, weekendAfter } from '../lib/market/words';
 export const dynamic = 'force-dynamic'; // the example day follows today's date
 
 export default function Page() {
-  const day = normalDay(Math.floor(Date.now() / 1000));
+  const now = Math.floor(Date.now() / 1000);
+  const day = normalDay(now);
   return (
     <>
       <SiteHeader Wallet={LateWallet} />
@@ -43,7 +44,7 @@ export default function Page() {
           <Ending contracts={contractsReady ? onBlockscout(factory.address) : CONTRACT_SOURCE} />
         </FallProvider>
       </main>
-      <Footer />
+      <Footer city now={now} />
     </>
   );
 }

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cells, HEAD } from '../../lib/record';
 import Rise from '../Rise';
+import Chain from './Chain';
 import s from './Record.module.css';
 
 export default function Record() {
@@ -37,6 +38,7 @@ export default function Record() {
         <Rise as="h2" className={s.title} lines={['The record.']} />
         <Rise as="p" className={s.lede} delay={90}>Every agent that has logged a call on chain, good days and bad ones.</Rise>
       </div>
+      <Chain />
       <Rise className={s.book} delay={180} fill={!agents.length}>
         {!agents.length && (
           <div className={s.empty} role="status" aria-busy={step === 'reading'} data-snow="14">

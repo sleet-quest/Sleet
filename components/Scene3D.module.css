@@ -1,0 +1,5 @@
+.box { position: relative; overflow: clip; }
+.box > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.still { position: absolute; inset: 0; transition: opacity 0.5s; }
+.still :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.box[data-ready] .still { opacity: 0; }

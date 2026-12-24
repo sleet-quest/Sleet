@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { addView } from '../lib/stage/stage';
 import s from './Crystal.module.css';
 
 // where each part touches the ground, in crystal units
 const FEET = { main: [0, -0.37], base: [0, -0.99], left: [-0.382, -0.354], right: [0.382, -0.354] };
 const POSE_DISTANCE = 8;
+const TILT = (6 * Math.PI) / 180; // the most the pointer turns it
 
 /**
  * The logo as a turning crystal. `progress` is a ref holding 0 to 1:
@@ -13,6 +15,7 @@ const POSE_DISTANCE = 8;
  * { x, y, unit, open, still, parts: { [name]: { x, y, scale, mix } } }. x and y are px from the box's
  * top left, unit is px per crystal unit, still 1 stops the turning, and mix 1 stands a part on its foot
  * at its own x, y.
+ * It is drawn with the site's one renderer (lib/stage/stage.js).
  * The still picture stays underneath until the first frame is drawn, and stays for good without WebGL.
  */
 export default function Crystal({ progress, pose, className = '' }) {
@@ -20,23 +23,9 @@ export default function Crystal({ progress, pose, className = '' }) {
 
   useEffect(() => {
     const host = box.current;
-    let stop = () => {};
-    let gone = false;
-
-    (async () => {
-      const [T, { crystal }] = await Promise.all([import('three'), import('../lib/crystal/geometry')]);
-      if (gone) return;
-      let gl;
-      try {
-        gl = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-      } catch {
-        return; // the still picture is already there
-      }
+    const make = async (T) => {
+      const { crystal } = await import('../lib/crystal/geometry');
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-      gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-      gl.toneMapping = T.NoToneMapping;
-      gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; // asking blocks the page until the GPU answers
-      host.appendChild(gl.domElement);
 
       const scene = new T.Scene();
       const camera = new T.PerspectiveCamera(26, 1, 0.1, 20);
@@ -67,37 +56,19 @@ export default function Crystal({ progress, pose, className = '' }) {
       const lineMaterial = new T.LineBasicMaterial({ color: 0xecc48f });
       parts.base.add(new T.LineSegments(lineGeometry, lineMaterial));
 
-      // the still picture is showing, so the shaders can be built without holding up the page
-      await gl.compileAsync(scene, camera).catch(() => {});
-      if (gone) {
-        gl.dispose();
-        gl.domElement.remove();
-        return;
-      }
-
       let reach = 5.2;
       let w = 1;
       let h = 1;
-      const size = () => {
-        w = host.clientWidth || 1;
-        h = host.clientHeight || 1;
-        gl.setSize(w, h, false);
+      const size = (wide, high) => {
+        w = wide;
+        h = high;
         camera.aspect = w / h;
         // keep the whole mark in frame in tall and wide boxes
         reach = pose ? POSE_DISTANCE : Math.max(5.2, 3.9 / camera.aspect);
         camera.updateProjectionMatrix();
       };
-      const ro = new ResizeObserver(size);
-      ro.observe(host);
-      size();
 
       const aim = { x: 0, y: 0 };
-      const onMove = (e) => {
-        aim.x = (e.clientX / window.innerWidth - 0.5) * 0.7;
-        aim.y = (e.clientY / window.innerHeight - 0.5) * 0.3;
-      };
-      window.addEventListener('pointermove', onMove, { passive: true });
-
       const foot = new T.Vector3();
       const turn = new T.Quaternion();
       const angles = new T.Euler();
@@ -131,12 +102,11 @@ export default function Crystal({ progress, pose, className = '' }) {
         camera.position.z = POSE_DISTANCE;
       };
 
-      let raf = 0;
-      let visible = true;
       let open = 0;
       const t0 = performance.now();
-      const draw = () => {
-        raf = 0;
+      const frame = ({ pointer }) => {
+        aim.x = pointer.x * TILT;
+        aim.y = pointer.y * TILT;
         const t = (performance.now() - t0) / 1000;
         const want = pose ? pose.current.open : (progress?.current ?? 0);
         open += (want - open) * 0.12;
@@ -151,41 +121,23 @@ export default function Crystal({ progress, pose, className = '' }) {
         parts.right.rotation.z = -open * 0.22;
         camera.position.z = reach * (1 + open * 0.24); // step back so lifted shards stay in frame
         if (pose) arrange(pose.current, t, drift);
-        gl.render(scene, camera);
-        if (!host.dataset.ready) host.dataset.ready = 'true';
-        if (visible && !document.hidden) raf = requestAnimationFrame(draw);
       };
-      const wake = () => {
-        if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
-      };
-      const io = new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting;
-        wake();
-      });
-      io.observe(host);
-      document.addEventListener('visibilitychange', wake);
-      wake();
+      const target = () => (pose ? pose.current.open : (progress?.current ?? 0));
 
-      stop = () => {
-        cancelAnimationFrame(raf);
-        ro.disconnect();
-        io.disconnect();
-        window.removeEventListener('pointermove', onMove);
-        document.removeEventListener('visibilitychange', wake);
-        for (const p of Object.values(parts)) p.geometry.dispose();
-        lineGeometry.dispose();
-        lineMaterial.dispose();
-        material.dispose();
-        gl.dispose();
-        gl.domElement.remove();
-        delete host.dataset.ready;
+      return {
+        scene, camera, size, frame,
+        // at rest it can be left behind as a flat copy when the next picture takes the canvas
+        settled: () => !pose || (pose.current.still > 0.999 && Math.abs(open - target()) < 0.004),
+        rest: () => { open = target(); },
+        dispose() {
+          for (const p of Object.values(parts)) p.geometry.dispose();
+          lineGeometry.dispose();
+          lineMaterial.dispose();
+          material.dispose();
+        },
       };
-    })();
-
-    return () => {
-      gone = true;
-      stop();
     };
+    return addView(host, make, { soon: true });
   }, [progress, pose]);
 
   return (

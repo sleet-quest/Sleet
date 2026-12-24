@@ -32,7 +32,7 @@ export default function Page() {
       <h2>Check the wiring</h2>
       <p>This program needs no key. It reads the facts these docs rely on. Install viem first, as in the <a href="/docs/quick-start">quick start</a>.</p>
       {contractsReady ? <Code label="check-setup.mjs">{setupSample({ clock: clock.address, factory: factory.address })}</Code> : <p>It appears here once the contracts are deployed.</p>}
-      <h2>Check the source</h2>
+      <h2 id="verify">Check the source</h2>
       <p>
         Open an address on Blockscout and look at its Contract tab. If the source is verified, Blockscout has compiled it and found the same code on the chain. Compare it with <a href={CONTRACT_SOURCE} target="_blank" rel="noreferrer">the
         files on GitHub</a>. If it is not verified yet, anyone can do it, also you:

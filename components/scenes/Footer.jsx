@@ -1,25 +1,57 @@
-import { clock, contractsReady, factory, registry } from '../../lib/contracts';
-import { GITHUB, onBlockscout } from '../../lib/links';
+import { clock, factory, registry } from '../../lib/contracts';
+import { onBlockscout } from '../../lib/links';
+import { COLUMNS } from '../../lib/site-footer';
+import CopyAddress from '../CopyAddress';
+import City from './City';
+import FooterStatus from './FooterStatus';
 import s from './Footer.module.css';
 
-const PAGES = [['App', '/app'], ['Agents', '/agents'], ['Paper run', '/paper'], ['Docs', '/docs']];
-const CONTRACTS = [['Clock', clock], ['Registry', registry], ['Vault factory', factory]];
+const CONTRACTS = [['SleetClock', clock], ['SleetRegistry', registry], ['SleetVaultFactory', factory]];
+const short = (address) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
-/** The deepest bank on the site. The snow engine keeps adding to it while the footer is on screen. */
-export default function Footer() {
+/** The one footer, on every page. `city` puts the frozen city above it, on the landing page only; `now` is the server's time for it. */
+export default function Footer({ city = false, now }) {
   return (
-    <footer className={s.footer} data-snow="46">
-      <a href="/" className={s.brand}><img src="/sleet-mark.webp" alt="" width="34" height="53" />Sleet</a>
-      <nav aria-label="Footer">
-        <ul>{PAGES.map(([name, href]) => <li key={href}><a href={href}>{name}</a></li>)}</ul>
-        <ul>
-          <li><a href={GITHUB} target="_blank" rel="noreferrer">GitHub</a></li>
-          {contractsReady && CONTRACTS.map(([name, { address }]) => (
-            <li key={name}><a href={onBlockscout(address)} target="_blank" rel="noreferrer">{name} on Blockscout</a></li>
+    <footer className={s.footer} data-city={city || undefined}>
+      {city && <City now={now} />}
+      <div className={s.body} data-snow={city ? undefined : '46'}>
+        <div className={s.lead}>
+          <a href="/" className={s.brand}><img src="/sleet-mark.webp" alt="" width="34" height="53" />Sleet</a>
+          <p>When the market freezes, so does your agent.</p>
+          <a href="/app" className={s.open} data-snow="9">Open a vault</a>
+        </div>
+        <nav className={s.links} aria-label="Footer">
+          {COLUMNS.map(({ name, links }) => (
+            <section key={name} data-name={name}>
+              <h2>{name}</h2>
+              <ul>
+                {links.map(([label, href]) => (
+                  <li key={label}><a href={href} {...(href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>{label}</a></li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
-      </nav>
-      <p>Sleet is not affiliated with Robinhood, NYSE, Nasdaq or Hyperliquid. Unaudited. Not financial advice.</p>
+          <section data-name="Contracts">
+            <h2>Contracts</h2>
+            <ul>
+              {CONTRACTS.map(([name, { address }]) => (
+                <li key={name} className={s.contract}>
+                  <span>{name}</span>
+                  {address ? (
+                    <div>
+                      <code title={address}>{short(address)}</code>
+                      <CopyAddress address={address} name={name} className={s.copy} />
+                      <a href={onBlockscout(address)} target="_blank" rel="noreferrer" aria-label={`${name} on Blockscout`}>Blockscout</a>
+                    </div>
+                  ) : <small>Not deployed yet</small>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </nav>
+        <FooterStatus />
+        <p className={s.last}>© 2026 Sleet. Unaudited. Not financial advice. Not affiliated with Robinhood, NYSE, Nasdaq or Hyperliquid.</p>
+      </div>
     </footer>
   );
 }
