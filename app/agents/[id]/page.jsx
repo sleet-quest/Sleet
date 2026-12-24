@@ -70,7 +70,7 @@ export default async function AgentPage({ params, searchParams }) {
           <div><dt>Model, as the builder declares it</dt><dd>{v.model}</dd></div>
           <div><dt>Version started</dt><dd>{utc(v.at)}</dd></div>
           <div><dt>Prompt fingerprint</dt><dd>{v.fingerprint}</dd></div>
-          <div><dt>Link from the builder</dt><dd>{link ? <a href={link} target="_blank" rel="noreferrer nofollow ugc">{v.uri}</a> : v.uri || 'none'}</dd></div>
+          <div><dt>Link from the builder</dt><dd>{link ? <a href={link} target="_blank" rel="noopener noreferrer nofollow ugc">{v.uri}</a> : v.uri || 'none'}</dd></div>
           <div><dt>Builder</dt><dd><a href={onBlockscout(agent.builder)} target="_blank" rel="noreferrer">{agent.builder}</a></dd></div>
           <div><dt>Operator</dt><dd><a href={onBlockscout(agent.operator)} target="_blank" rel="noreferrer">{agent.operator}</a></dd></div>
         </dl>

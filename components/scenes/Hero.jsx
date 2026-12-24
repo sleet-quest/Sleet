@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import { useScene } from '../../lib/use-scene';
-import WalletButton from '../WalletButton';
+import LateWallet from '../LateWallet';
 import { useFall } from './CrystalLayer';
 import Readout from './Readout';
 import s from './Hero.module.css';
@@ -29,8 +29,8 @@ export default function Hero({ token }) {
     <section ref={root} className={s.track}>
       <div className={s.stage}>
         <header className={s.bar}>
-          <a href="/" className={s.brand}><img src="/sleet-logo.png" alt="" width="22" height="34" />Sleet</a>
-          <WalletButton className={s.wallet} />
+          <a href="/" className={s.brand}><img src="/sleet-mark.webp" alt="" width="22" height="34" />Sleet</a>
+          <LateWallet className={s.wallet} />
         </header>
         <div className={s.copy}>
           <h1 className={s.title}>

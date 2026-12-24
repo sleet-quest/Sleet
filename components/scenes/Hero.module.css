@@ -31,8 +31,8 @@
 }
 .wallet { border: 1px solid var(--line); background: transparent; color: var(--fg); }
 .wallet:hover { border-color: var(--accent); }
-.cta { min-height: 54px; background: var(--copper-500); color: #fff; }
-.cta:hover { background: var(--copper-600); }
+.cta { min-height: 54px; background: var(--copper-600); color: #fff; }
+.cta:hover { text-decoration: underline; text-underline-offset: 4px; }
 .copy { position: relative; z-index: 2; }
 .title {
   font: 800 clamp(44px, 7.4vw, 124px) / 0.94 var(--font-display);

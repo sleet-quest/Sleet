@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { connect, explain } from '../src/core.js';
 import { createServer } from '../src/server.js';
 
 // stdout belongs to the protocol, so words for people go to stderr
 try {
-  await createServer(connect(process.env)).connect(new StdioServerTransport());
+  const ctx = connect(process.env);
+  // serves apps that open with the older initialize handshake and apps that speak the 2026-07-28 protocol
+  serveStdio(() => createServer(ctx));
 } catch (error) {
   console.error(explain(error));
   process.exitCode = 1;

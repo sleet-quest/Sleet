@@ -83,6 +83,8 @@ test('bad sign-ins are refused', async () => {
   const other = privateKeyToAccount(generatePrivateKey());
   assert.equal((await attempt(await fresh(), { domain: 'evil.example' })).error, 'wrong_site');
   assert.equal((await attempt(await fresh(), { uri: 'https://evil.example' })).error, 'wrong_site');
+  const odd = siwe(await fresh()).replace(`URI: ${site}`, 'URI: not a link');
+  assert.equal((await signIn(sql, client, { message: odd, signature: await me.signMessage({ message: odd }), cookieNonce: 'x', siteUrl: site })).error, 'wrong_site');
   assert.equal((await attempt(await fresh(), { chainId: 1 })).error, 'wrong_chain');
   assert.equal((await attempt(await fresh(), { issuedAt: new Date(Date.now() - 6e5) })).error, 'stale');
   assert.equal((await attempt(await fresh(), {}, other)).error, 'bad_signature');

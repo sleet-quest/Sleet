@@ -60,6 +60,7 @@
 .field label { font-weight: 600; }
 .entry { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--stone-400); }
 .entry:focus-within { border-color: var(--accent); outline: 2px solid var(--gilt-300); outline-offset: 2px; }
+[data-ground='snowfield'] .entry:focus-within { outline-color: var(--copper-600); }
 .entry input, .entry textarea, .entry select { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 500 17px/1.5 var(--font-data); }
 .entry textarea { padding: 10px 0; resize: vertical; font-size: 15px; }
 .entry option { background: var(--bark-900); color: var(--snow); }

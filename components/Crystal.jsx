@@ -13,7 +13,7 @@ const POSE_DISTANCE = 8;
  * { x, y, unit, open, still, parts: { [name]: { x, y, scale, mix } } }. x and y are px from the box's
  * top left, unit is px per crystal unit, still 1 stops the turning, and mix 1 stands a part on its foot
  * at its own x, y.
- * The PNG stays underneath until the first frame is drawn, and stays for good without WebGL.
+ * The still picture stays underneath until the first frame is drawn, and stays for good without WebGL.
  */
 export default function Crystal({ progress, pose, className = '' }) {
   const box = useRef(null);
@@ -30,11 +30,12 @@ export default function Crystal({ progress, pose, className = '' }) {
       try {
         gl = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
       } catch {
-        return; // the PNG is already there
+        return; // the still picture is already there
       }
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
       gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       gl.toneMapping = T.NoToneMapping;
+      gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; // asking blocks the page until the GPU answers
       host.appendChild(gl.domElement);
 
       const scene = new T.Scene();
@@ -65,6 +66,14 @@ export default function Crystal({ progress, pose, className = '' }) {
       lineGeometry.setAttribute('position', new T.BufferAttribute(crystal.edges, 3));
       const lineMaterial = new T.LineBasicMaterial({ color: 0xecc48f });
       parts.base.add(new T.LineSegments(lineGeometry, lineMaterial));
+
+      // the still picture is showing, so the shaders can be built without holding up the page
+      await gl.compileAsync(scene, camera).catch(() => {});
+      if (gone) {
+        gl.dispose();
+        gl.domElement.remove();
+        return;
+      }
 
       let reach = 5.2;
       let w = 1;
@@ -181,7 +190,7 @@ export default function Crystal({ progress, pose, className = '' }) {
 
   return (
     <div ref={box} className={`${s.box} ${className}`} role="img" aria-label="The Sleet crystal">
-      <img src="/sleet-logo.png" alt="" className={s.still} width="528" height="817" />
+      <img src="/sleet-logo.webp" alt="" className={s.still} width="528" height="817" fetchPriority="high" />
     </div>
   );
 }

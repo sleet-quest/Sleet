@@ -22,7 +22,7 @@ export default function Readout({ token }) {
       <dl className={s.list}>
         <div><dt>New York:</dt> <dd>{state ? state.market : '--'}</dd></div>
         <div>
-          <dt>next bell in</dt> <dd role="timer" aria-live="off">{state?.nextBell ? countdown(state.nextBell - now) : '--:--:--'}</dd>
+          <dt>next bell in</dt> <dd><span role="timer" aria-live="off">{state?.nextBell ? countdown(state.nextBell - now) : '--:--:--'}</span></dd>
         </div>
         <div><dt>weather:</dt> <dd>{state?.known ? state.weather : '--'}</dd></div>
       </dl>

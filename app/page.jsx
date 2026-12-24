@@ -15,6 +15,8 @@ import { contractsReady, factory, tokenAddress } from '../lib/contracts';
 import { CONTRACT_SOURCE, onBlockscout } from '../lib/links';
 import { normalDay, weekendAfter } from '../lib/market/words';
 
+export const dynamic = 'force-dynamic'; // the example day follows today's date
+
 export default function Page() {
   const day = normalDay(Math.floor(Date.now() / 1000));
   return (

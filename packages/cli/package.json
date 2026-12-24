@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": { "sleet": "bin/sleet.js" },
-  "files": ["bin", "src"],
+  "files": ["bin", "src", "LICENSE"],
   "scripts": { "test": "node --test" },
   "repository": { "type": "git", "url": "git+https://github.com/sleet-quest/Sleet.git", "directory": "packages/cli" },
   "keywords": ["sleet", "robinhood-chain", "vault", "ai-agents"],

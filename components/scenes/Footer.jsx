@@ -9,7 +9,7 @@ const CONTRACTS = [['Clock', clock], ['Registry', registry], ['Vault factory', f
 export default function Footer() {
   return (
     <footer className={s.footer} data-snow="46">
-      <a href="/" className={s.brand}><img src="/sleet-logo.png" alt="" width="34" height="53" />Sleet</a>
+      <a href="/" className={s.brand}><img src="/sleet-mark.webp" alt="" width="34" height="53" />Sleet</a>
       <nav aria-label="Footer">
         <ul>{PAGES.map(([name, href]) => <li key={href}><a href={href}>{name}</a></li>)}</ul>
         <ul>

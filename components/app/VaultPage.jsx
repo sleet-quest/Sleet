@@ -37,7 +37,7 @@ function Bell({ v, policies }) {
       <p className={s.line}>{bell === null ? 'The bell is ringing. The limits change with the next block.' : limitLine(policies, v.phase, bell, now)}</p>
       <dl className={s.quick}>
         <div><dt>Phase</dt><dd>{WEATHER_WORDS[PHASES[v.phase]]}</dd></div>
-        <div><dt>Next bell in</dt><dd role="timer" aria-live="off">{bell ? countdown(bell - now) : '--:--:--'}</dd></div>
+        <div><dt>Next bell in</dt><dd><span role="timer" aria-live="off">{bell ? countdown(bell - now) : '--:--:--'}</span></dd></div>
         <div><dt>Vault</dt><dd>{v.frozen ? 'frozen' : 'open'}</dd></div>
       </dl>
     </>

@@ -22,6 +22,8 @@ createAppKit({
   features: { analytics: false, email: false, socials: [], swaps: false, onramp: false },
   themeMode: 'dark',
   themeVariables: {
+    // our own font: without it AppKit fetches eight files, and each one lays the whole page out again
+    '--w3m-font-family': "'Instrument Sans Variable', system-ui, sans-serif",
     '--w3m-accent': '#c67f3a',
     '--w3m-color-mix': '#2f1810',
     '--w3m-color-mix-strength': 35,

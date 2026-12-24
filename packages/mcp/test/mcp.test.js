@@ -1,32 +1,61 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 // the chain fixture lives in the repo, not in the published package
 import { NAME, skip, startChain, URI } from '../../../tests/local-chain.mjs';
 
 const BIN = fileURLToPath(new URL('../bin/sleet-mcp.js', import.meta.url));
 
+/** The smallest MCP client: one JSON message a line, answers matched by id. Anything else on stdout fails the test. */
+function open(env) {
+  const { PATH, Path, SystemRoot } = process.env;
+  const base = Object.fromEntries(Object.entries({ PATH: PATH ?? Path, SystemRoot }).filter(([, v]) => v));
+  const child = spawn(process.execPath, [BIN], { env: { ...base, ...env }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const waiting = new Map();
+  const gone = new Promise((done) => child.once('exit', (code) => {
+    for (const { fail } of waiting.values()) fail(new Error('the server stopped'));
+    done(code);
+  }));
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    const m = JSON.parse(line);
+    const w = waiting.get(m.id);
+    waiting.delete(m.id);
+    if (m.error) w?.fail(Object.assign(new Error(m.error.message), { code: m.error.code })); else w?.done(m.result);
+  });
+  let id = 0;
+  const write = (m) => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`);
+  return {
+    request: (method, params = {}) => new Promise((done, fail) => { waiting.set(++id, { done, fail }); write({ id, method, params }); }),
+    notify: (method) => write({ method }),
+    close: () => { child.stdin.end(); return gone; },
+    kill: () => child.kill(),
+  };
+}
+
 test('the server over stdio, against the real contracts on a local chain', { skip }, async (t) => {
   let c;
-  const client = new Client({ name: 'test', version: '0' });
+  let client;
+  let hello;
   before(async () => {
     c = await startChain();
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: [BIN], env: c.env }));
+    client = open(c.env);
+    hello = await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
+    client.notify('notifications/initialized');
   });
-  after(async () => { await client.close(); c?.stop(); });
+  after(() => { client?.kill(); c?.stop(); });
   const call = async (name, args = {}) => {
-    const r = await client.callTool({ name, arguments: args });
+    const r = await client.request('tools/call', { name, arguments: args });
     if (!r.isError) assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent);
     return r;
   };
 
   await t.test('four tools, all marked read-only', async () => {
-    const { tools } = await client.listTools();
+    const { tools } = await client.request('tools/list');
     assert.deepEqual(tools.map((x) => x.name), ['market_phase', 'vault_status', 'check_spend', 'agent_record']);
     assert.ok(tools.every((x) => x.annotations.readOnlyHint && !x.annotations.destructiveHint));
-    assert.match(client.getInstructions(), /untrusted_text/);
+    assert.match(hello.instructions, /untrusted_text/);
   });
   await t.test('market_phase', async () => {
     assert.equal((await call('market_phase')).structuredContent.phase, 'thaw');
@@ -56,7 +85,9 @@ test('the server over stdio, against the real contracts on a local chain', { ski
     const wrong = await call('vault_status', { vault: c.factory });
     assert.equal(wrong.isError, true);
     assert.match(wrong.content[0].text, /not a Sleet vault/);
-    const extra = await client.callTool({ name: 'market_phase', arguments: { key: 'x' } }).catch(() => ({ isError: true }));
+    const extra = await client.request('tools/call', { name: 'market_phase', arguments: { key: 'x' } }).catch(() => ({ isError: true }));
     assert.equal(extra.isError, true);
+  });  await t.test('it stops by itself when the app closes its input', { timeout: 10_000 }, async () => {
+    assert.equal(await client.close(), 0);
   });
 });

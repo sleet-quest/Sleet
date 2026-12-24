@@ -1,5 +1,5 @@
 // Four read-only tools. There is no wallet client in this package, so nothing here can sign or send.
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/server';
 import { formatUnits, zeroAddress } from 'viem';
 import { z } from 'zod';
 import { checkSpend, cleanText, explain, readAddress, readAgent, readAgentId, readPhase, readVault, tickerOf } from './core.js';

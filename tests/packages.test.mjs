@@ -27,7 +27,7 @@ test('their ABIs and verdicts are the contracts’ own', () => {
 test('they are read-only and only use the packages we agreed on', () => {
   const [cli, mcp] = ['cli', 'mcp'].map((name) => json(`../packages/${name}/package.json`));
   assert.deepEqual([cli.name, Object.keys(cli.dependencies)], ['sleet-cli', ['viem']]);
-  assert.deepEqual([mcp.name, Object.keys(mcp.dependencies)], ['sleet-mcp', ['@modelcontextprotocol/sdk', 'viem', 'zod']]);
+  assert.deepEqual([mcp.name, Object.keys(mcp.dependencies)], ['sleet-mcp', ['@modelcontextprotocol/server', 'viem', 'zod']]);
   for (const path of ['cli/src/core.js', 'cli/src/cli.js', 'cli/bin/sleet.js', 'mcp/src/server.js', 'mcp/bin/sleet-mcp.js']) {
     assert.doesNotMatch(text(`../packages/${path}`), /createWalletClient|viem\/accounts|sendTransaction|writeContract|signMessage|PRIVATE_KEY/, path);
   }

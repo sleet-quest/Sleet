@@ -4,11 +4,34 @@
   "description": "A read-only MCP server for Sleet on Robinhood Chain: the market phase, vaults, spend checks and agent records. It cannot sign.",
   "license": "MIT",
   "type": "module",
-  "bin": { "sleet-mcp": "bin/sleet-mcp.js" },
-  "files": ["bin", "src"],
-  "scripts": { "test": "node --test" },
-  "repository": { "type": "git", "url": "git+https://github.com/sleet-quest/Sleet.git", "directory": "packages/mcp" },
-  "keywords": ["mcp", "sleet", "robinhood-chain", "ai-agents"],
-  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.3", "viem": "^2.58.15", "zod": "^4.6.7" },
-  "engines": { "node": ">=20.9" }
+  "bin": {
+    "sleet-mcp": "bin/sleet-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sleet-quest/Sleet.git",
+    "directory": "packages/mcp"
+  },
+  "keywords": [
+    "mcp",
+    "sleet",
+    "robinhood-chain",
+    "ai-agents"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "viem": "^2.58.15",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
 }

@@ -16,6 +16,8 @@ const GRAVITY = 2400;
 const STAGGER = 160;
 const FROST = 0.92;
 const FERN_WIDTHS = [2.4, 1.7, 1.1, 0.8, 0.6];
+const BATCH = 400; // needles drawn at a time
+const SHARE = 10; // milliseconds of drawing before the browser gets a turn, so a slow phone stays quick to answer
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -31,10 +33,12 @@ export default function Opening() {
     canvas.className = s.sheet;
     canvas.setAttribute('aria-hidden', 'true');
     let raf = 0;
+    let timer = 0;
 
     const finish = () => root.removeAttribute('data-opening');
     const clean = () => {
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
       watch.disconnect();
       window.removeEventListener('resize', finish);
       canvas.remove();
@@ -47,7 +51,7 @@ export default function Opening() {
     window.addEventListener('resize', finish);
 
     try {
-      const frame = prepare(canvas, (x, y) => snow.current?.burst(x, y, 60));
+      const { jobs, frame } = prepare(canvas, (x, y) => snow.current?.burst(x, y, 60));
       let t0 = 0;
       const tick = (now) => {
         if (!t0) {
@@ -62,7 +66,13 @@ export default function Opening() {
         frame(t);
         raf = requestAnimationFrame(tick);
       };
-      raf = requestAnimationFrame(tick);
+      const work = () => {
+        const enough = performance.now() + SHARE;
+        while (jobs.length && performance.now() < enough) jobs.shift()();
+        if (jobs.length) timer = setTimeout(work, 0);
+        else raf = requestAnimationFrame(tick);
+      };
+      work();
     } catch {
       finish(); // no canvas, no opening
     }
@@ -72,7 +82,7 @@ export default function Opening() {
   return null;
 }
 
-/** Draws everything that can be drawn ahead of time and returns frame(ms). */
+/** Returns { jobs, frame }: the drawing to do ahead of time, in small pieces, and then frame(ms). */
 function prepare(canvas, burst) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -100,32 +110,29 @@ function prepare(canvas, burst) {
   // stall on them in the first frames.
   const frost = layer(undefined, { willReadFrequently: true });
   frost.lineCap = 'round';
-  const levels = ferns(W, H, random).map((segments, level) => {
-    const p = new Path2D();
-    for (const [x1, y1, x2, y2] of segments) {
-      p.moveTo(x1, y1);
-      p.lineTo(x2, y2);
+  const levels = ferns(W, H, random);
+  const jobs = [];
+  const needles = (colour, x, y, extra) => levels.forEach((segments, level) => {
+    for (let i = 0; i < segments.length; i += BATCH) {
+      jobs.push(() => {
+        frost.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
+        frost.strokeStyle = colour;
+        frost.lineWidth = FERN_WIDTHS[level] + extra;
+        frost.beginPath();
+        for (const [x1, y1, x2, y2] of segments.slice(i, i + BATCH)) {
+          frost.moveTo(x1, y1);
+          frost.lineTo(x2, y2);
+        }
+        frost.stroke();
+        frost.getImageData(0, 0, 1, 1); // do the drawing here, not on first use
+      });
     }
-    return { p, width: FERN_WIDTHS[level] };
   });
-  // a cool edge under white needles, so the ferns read on pale glass
-  frost.translate(0.8, 1);
-  frost.strokeStyle = shade;
-  for (const { p, width } of levels) {
-    frost.lineWidth = width + 0.6;
-    frost.stroke(p);
-  }
-  frost.translate(-0.8, -1);
-  frost.strokeStyle = white;
-  for (const { p, width } of levels) {
-    frost.lineWidth = width;
-    frost.stroke(p);
-  }
-
-  frost.getImageData(0, 0, 1, 1); // do the drawing here, not on first use
+  needles(shade, 0.8, 1, 0.6); // a cool edge under white needles, so the ferns read on pale glass
+  needles(white, 0, 0, 0);
 
   const mark = new Image();
-  mark.src = '/sleet-logo.png';
+  mark.src = '/sleet-logo.webp';
   const pane = (g) => {
     g.globalAlpha = FROST;
     g.fillStyle = ice;
@@ -185,7 +192,7 @@ function prepare(canvas, burst) {
     ctx.restore();
   };
 
-  return (t) => {
+  const frame = (t) => {
     ctx.clearRect(0, 0, W, H);
     if (t < CRACK) {
       pane(ctx);
@@ -227,4 +234,5 @@ function prepare(canvas, burst) {
     }
     ctx.globalAlpha = 1;
   };
+  return { jobs, frame };
 }
