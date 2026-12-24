@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useId, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { getAddress } from 'viem';
 import { useAccount, useConfig, usePublicClient } from 'wagmi';
@@ -14,12 +15,18 @@ export const useWriter = () => useContext(Writer);
 export const txLink = (hash) => `https://robinhoodchain.blockscout.com/tx/${hash}`;
 const PATIENCE = 120_000;
 
+/** Tells our server about a confirmed transaction. If this fails, the indexer finds it later. */
+const tell = (hash) => fetch('/api/sync', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hash }), signal: AbortSignal.timeout(20_000),
+}).catch(() => {});
+
 /** One transaction at a time for the whole page, with one place that says where it stands. */
 export function WriterProvider({ children }) {
   const config = useConfig();
   const { address: account } = useAccount();
   const client = usePublicClient({ chainId: chain.id });
   const queries = useQueryClient();
+  const router = useRouter();
   const lock = useRef(false);
   const [tx, setTx] = useState(null); // { step, title, say, hash, text }
 
@@ -36,14 +43,17 @@ export function WriterProvider({ children }) {
         hash, timeout: PATIENCE, onReplaced: ({ reason }) => { cancelled = reason !== 'repriced'; },
       });
       const good = receipt.status === 'success' && !cancelled;
-      if (good) onReceipt?.(receipt);
+      if (good) {
+        onReceipt?.(receipt);
+        tell(receipt.transactionHash).then(() => router.refresh());
+      }
       refresh();
       return { step: good ? 'confirmed' : 'failed', hash: receipt.transactionHash, cancelled };
     } catch (error) {
       console.warn('[receipt]', error?.name);
       return { step: 'slow', hash };
     }
-  }, [client, refresh]);
+  }, [client, refresh, router]);
 
   /**
    * `title` names it, `say` is what the wallet is asked to sign, `call` goes to simulate().

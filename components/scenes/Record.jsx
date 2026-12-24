@@ -1,14 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clamp } from '../../lib/motion';
+import { cells, HEAD } from '../../lib/record';
 import { useScene } from '../../lib/use-scene';
 import s from './Record.module.css';
 
-const HEAD = ['Name', 'Days on record', 'Net after costs', 'Worst fall', 'S&P 500, same days', 'Flakes'];
 const LINES = 4; // empty ruled lines under the message
 
-const percent = (bps) => (bps === null || bps === undefined ? 'not yet' : `${bps < 0 ? '−' : ''}${(Math.abs(bps) / 100).toFixed(2)}%`);
-const cells = (a) => [a.name, a.days, percent(a.netBps), percent(a.worstBps), percent(a.indexBps), a.flakes];
 
 export default function Record() {
   const root = useRef(null);
@@ -60,7 +58,7 @@ export default function Record() {
               <tr key={agent.id}>
                 {cells(agent).map((value, i) => (i
                   ? <td key={HEAD[i]} data-name={HEAD[i]}>{value}</td>
-                  : <th key={HEAD[i]} scope="row">{value}</th>))}
+                  : <th key={HEAD[i]} scope="row"><a href={`/agents/${agent.id}`}>{value}</a></th>))}
               </tr>
             ))}
             {!agents.length && (
