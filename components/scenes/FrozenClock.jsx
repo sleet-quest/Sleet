@@ -4,7 +4,8 @@ import { clamp, follow } from '../../lib/motion';
 import { marketWords, newYork, timeWords, WEATHER_WORDS } from '../../lib/market/words';
 import { freeze } from '../../lib/pond';
 import { useNow } from '../../lib/use-now';
-import { useScene } from '../../lib/use-scene';
+import { HEAD, useScene } from '../../lib/use-scene';
+import Rise from '../Rise';
 import s from './FrozenClock.module.css';
 
 // The example policy. Shares are in basis points, as in the contract.
@@ -17,7 +18,7 @@ const eth = (n) => `${Math.floor(n / 10_000)}.${String(n % 10_000).padStart(4, '
 const C = 340; // centre of the drawing, which is 680 units wide
 const POND = 238;
 const RING = 251;
-const CLEAR = [166, 112]; // no ice lines in this oval, so the number stays readable
+const CLEAR = [182, 104]; // no ice lines in this oval, so the number stays readable
 const BANDS = 16;
 const HOLD = 0.05; // progress at each end where the hand rests
 const MINUTES = 1440;
@@ -25,6 +26,12 @@ const MINUTES = 1440;
 const degrees = (minutes) => ((minutes - 720) / MINUTES) * 360; // noon at the top
 const point = (deg, r) => [C + Math.sin((deg * Math.PI) / 180) * r, C - Math.cos((deg * Math.PI) / 180) * r].map((v) => Math.round(v * 10) / 10);
 const arc = (from, to) => `M${point(from, RING).join(' ')}A${RING} ${RING} 0 ${to - from > 180 ? 1 : 0} 1 ${point(to, RING).join(' ')}`;
+
+// a tick every 15 minutes, longer on the hour and at the quarters of the day
+const TICKS = [0, 1, 2].map((size) => Array.from({ length: 96 }, (_, i) => {
+  if ((i % 24 === 0 ? 2 : i % 4 === 0 ? 1 : 0) !== size) return '';
+  return `M${point(degrees(i * 15), 270).join(' ')}L${point(degrees(i * 15), [276, 281, 288][size]).join(' ')}`;
+}).join(''));
 
 const plates = freeze({ c: C, r: POND, clear: CLEAR, from: degrees(960), bands: BANDS });
 
@@ -143,7 +150,7 @@ export default function FrozenClock({ day, weekend }) {
 
   const progressNow = () => {
     const { top, height } = root.current.getBoundingClientRect();
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp(-top / (height - window.innerHeight));
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp((HEAD - top) / (height - window.innerHeight + HEAD));
   };
   const take = (minutes) => {
     const q = last.current;
@@ -215,11 +222,7 @@ export default function FrozenClock({ day, weekend }) {
               <path d={arc(closing, degrees(first + MINUTES))} className={s.frost} />
               <circle cx={C} cy={C} r={RING} className={s.deep} />
             </g>
-            {Array.from({ length: 24 }, (_, h) => {
-              const [x1, y1] = point(degrees(h * 60), 272);
-              const [x2, y2] = point(degrees(h * 60), h % 6 ? 280 : 288);
-              return <line key={h} x1={x1} y1={y1} x2={x2} y2={y2} className={s.tick} />;
-            })}
+            {[0, 1, 2].map((size) => <path key={size} d={TICKS[size]} className={s.tick} style={{ strokeWidth: [0.8, 1.4, 2.4][size] }} />)}
             <g className={s.hours}>
               <text x={C} y="38">noon</text>
               <text x="636" y={C + 6} textAnchor="start">6 pm</text>
@@ -227,11 +230,11 @@ export default function FrozenClock({ day, weekend }) {
               <text x="44" y={C + 6} textAnchor="end">6 am</text>
             </g>
             <NowMark />
-            <text x={C} y="268" className={s.example}>Example</text>
-            <text x={C} y="416" className={s.unit}>ETH a day</text>
+            <text x={C} y="262" className={s.example}>Example</text>
+            <text x={C} y="420" className={s.unit}>ETH a day</text>
           </svg>
           <svg className={s.top} viewBox="0 0 680 680">
-            <text ref={number} x={C} y="364" className={s.number}>{eth(ticks('thaw'))}</text>
+            <text ref={number} x={C} y="372" className={s.number}>{eth(ticks('thaw'))}</text>
           </svg>
           <svg ref={turn} className={s.top} viewBox="0 0 680 680" style={{ transform: `rotate(${degrees(first)}deg)` }}>
             <g
@@ -259,10 +262,9 @@ export default function FrozenClock({ day, weekend }) {
           </svg>
         </div>
         <div className={s.copy}>
-          <h2 className={s.title}>
-            <span>The clock cuts</span>
-            <span>the limit.</span>
-          </h2>
+          <Rise as="h2" className={s.title} lines={['The clock cuts', 'the limit.']} />
+          <Rise as="p" className={s.lede} delay={180}>Scroll through a day in New York, or drag the copper hand.</Rise>
+          <Rise delay={270}>
           <p className={s.state}><span ref={time}>{timeWords(first)}</span><span ref={phase}>{opening.weather}</span></p>
           <p ref={why} className={s.why}>{reason(opening)}</p>
           {weekend && (
@@ -271,9 +273,9 @@ export default function FrozenClock({ day, weekend }) {
             </button>
           )}
           <p className={s.note}>
-            {newYork(start).date}, from the NYSE calendar. Drag the copper hand, or scroll.
-            The small arrow is the time in New York now.
+            {newYork(start).date}, from the NYSE calendar. The small arrow is the time in New York now.
           </p>
+          </Rise>
         </div>
       </div>
     </section>

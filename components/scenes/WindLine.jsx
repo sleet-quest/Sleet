@@ -1,13 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { clamp } from '../../lib/motion';
 import { newYork, timeWords } from '../../lib/market/words';
 import { useScene } from '../../lib/use-scene';
+import Rise from '../Rise';
 import s from './WindLine.module.css';
 
-const DRIFT = 40; // px/s
-const CARRY = 0.35; // share of the scroll speed the wind takes on
-const LEAN = 12; // degrees the words lean at full wind
+const DRIFT = 40; // px/s, whatever the scroll does
 const REFRESH = 20_000;
 
 const clockWords = (seconds) => timeWords(newYork(seconds).minutes);
@@ -65,27 +63,23 @@ function Prices({ prices, hidden }) {
 export default function WindLine() {
   const root = useRef(null);
   const track = useRef(null);
-  const wind = useRef({ x: 0, speed: 0, way: 1, width: 0, held: false });
+  const wind = useRef({ x: 0, width: 0, held: false });
   const data = usePrices(root);
 
   useScene(root, {
     read() {
       wind.current.width = track.current?.firstElementChild?.offsetWidth ?? 0;
     },
-    draw(_, { dt, moved, calm, gust }) {
+    draw(_, { dt, calm }) {
       const w = wind.current;
       if (!track.current) return;
       if (calm) {
         track.current.style.transform = '';
         return;
       }
-      const speed = clamp(moved / dt, -6000, 6000);
-      w.speed += (speed - w.speed) * Math.min(1, dt * 7);
-      if (Math.abs(moved) > 0.5) w.way = Math.sign(moved);
       if (!w.width) return;
-      if (!w.held) w.x += w.way * (DRIFT + Math.abs(w.speed) * CARRY) * dt;
-      w.x = ((w.x % w.width) + w.width) % w.width;
-      track.current.style.transform = `translate3d(${(-w.x).toFixed(1)}px, 0, 0) skewX(${(gust * w.way * LEAN).toFixed(2)}deg)`;
+      if (!w.held) w.x = (w.x + DRIFT * dt) % w.width;
+      track.current.style.transform = `translate3d(${(-w.x).toFixed(1)}px, 0, 0)`;
     },
   });
 
@@ -95,10 +89,8 @@ export default function WindLine() {
 
   return (
     <section ref={root} className={s.scene}>
-      <h2 className={s.title}>
-        <span>Prices move all night.</span>
-        <span>New York does not.</span>
-      </h2>
+      <Rise as="h2" className={s.title} lines={['Prices move all night.', 'New York does not.']} />
+      <Rise as="p" className={s.lede} delay={180}>These stocks keep trading as perps after the bell, while their own market is shut.</Rise>
       <div
         className={s.line}
         role="group"
@@ -117,12 +109,12 @@ export default function WindLine() {
           <p className={s.wait}>{data ? 'Prices are not available right now' : 'Reading prices'}</p>
         )}
       </div>
-      <p className={s.source}>
+      <Rise as="p" className={s.source}>
         Source: Hyperliquid stock perps{ready && `, read at ${clockWords(data.at / 1000)} New York time`}.
         {ready && data.bell && ` The bell was ${newYork(data.bell).weekday} at ${clockWords(data.bell)}.`}
         {missing && !data.bell && ' Changes appear after the first closing bell on our calendar.'}
         {missing && data.bell && ' Where no change is shown, the price at the bell could not be read.'}
-      </p>
+      </Rise>
       <noscript><p className={s.source}>Live prices need JavaScript.</p></noscript>
     </section>
   );

@@ -12,7 +12,7 @@ const LINK = `${SITE}/mcp`;
 export default function Page() {
   return (
     <Doc slug="tools" lead="One link for your AI app, and two small programs that read Sleet straight from the chain without this site. None of them can sign, and none ever asks for a key.">
-      <h2>In an AI app, with one link</h2>
+      <h2 id="mcp">In an AI app, with one link</h2>
       <p>This site has a server for the Model Context Protocol, which many AI apps speak. There is nothing to install and no sign-in.</p>
       <Code label="The MCP link">{LINK}</Code>
       <ol>
@@ -39,7 +39,7 @@ export default function Page() {
         The link takes 60 calls a minute from one address, and connecting uses a few of them. An AI app that runs in the cloud may share its address with other people. Each tool stops after 20 seconds. If you meet these
         limits, run the server yourself, as below.
       </p>
-      <h2>In the terminal</h2>
+      <h2 id="terminal">In the terminal</h2>
       <p>The command line tool is called <code>sleet-cli</code>. It needs Node 20.9 or later.</p>
       <Code label="Run sleet-cli">npx -y sleet-cli status</Code>
       <p className={s.note}>If npm answers that it cannot find the package, it has not been published yet. Run it from the source instead; it is the same program.</p>

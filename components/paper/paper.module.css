@@ -1,4 +1,4 @@
-.code { max-width: 100%; margin: 0 0 32px; padding: 22px 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--bark-900); color: var(--snow); font: 400 14px/1.7 var(--font-data); }
+.code { max-width: 100%; margin: 0 0 32px; padding: 22px 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--night-900); color: var(--snow); font: 400 14px/1.7 var(--font-data); }
 .code code { font: inherit; }
 .small { margin: 8px 0 14px; font: 700 22px/1.2 var(--font-display); }
 .errors { margin: 0; border-top: 1px solid var(--line); }

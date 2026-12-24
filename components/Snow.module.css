@@ -4,9 +4,9 @@
   inset: 0;
   pointer-events: none;
 }
-.back { z-index: 0; }
-.page { position: relative; z-index: 1; }
-/* Under the wallet modal, which Reown renders at a far higher z-index. */
+/* The page has no layer of its own, so the header (z-index 45) can stand above the front canvas while
+   everything else stays under it. The wallet window, which Reown renders, is far higher. */
+.back { z-index: -1; }
 .front { z-index: 30; }
 .toggle {
   position: fixed;
@@ -17,7 +17,7 @@
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  background: var(--night-800);
   color: var(--fg);
   font: 500 12px/1 var(--font-data);
   cursor: pointer;

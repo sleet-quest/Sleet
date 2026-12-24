@@ -1,9 +1,9 @@
 'use client';
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { parseAmount, showAmount } from '../../lib/amount';
 import { VERDICTS } from '../../lib/contracts';
-import { useScene } from '../../lib/use-scene';
 import { afterSpend, available, check, scaled, spentToday } from '../../lib/vault-rules';
+import Rise from '../Rise';
 import Overhang from './Overhang';
 import s from './Pack.module.css';
 
@@ -50,8 +50,6 @@ const Bank = () => (
 );
 
 export default function Pack() {
-  const root = useRef(null);
-  useScene(root); // nothing to draw, but it lets the heading follow the wind
   const [limits, setLimits] = useState({ perSpend: 5, perDay: 20, total: 200, night: 50, weekend: 0 });
   const [phase, setPhase] = useState(0);
   const [days, setDays] = useState(0);
@@ -115,12 +113,13 @@ export default function Pack() {
   const words = said && (said.text ?? VERDICTS[said.verdict][1]);
 
   return (
-    <section ref={root} className={s.scene} data-ground="snowfield">
+    <section id="bank" className={s.scene} data-ground="snowfield">
       <div className={s.head}>
-        <h2 className={s.title}>Pack your own limit.</h2>
-        <p className={s.lead}>Move a control and watch what the agent may spend today. Then try a spend against it.</p>
+        <Rise as="h2" className={s.title} lines={['Pack your own limit.']} />
+        <Rise as="p" className={s.lead} delay={90}>Move a control and watch what the agent may spend today. Then try a spend against it.</Rise>
       </div>
 
+      <Rise delay={180}>
       <div className={s.controls}>
         <Slider label="Most per spend" show={`${milli(limits.perSpend)} ETH`} min="1" max={TOP} value={limits.perSpend} onChange={change('perSpend')} />
         <Slider label="Most per day" show={`${milli(limits.perDay)} ETH`} min="1" max={TOP} value={limits.perDay} onChange={change('perDay')} />
@@ -137,8 +136,9 @@ export default function Pack() {
           ))}
         </fieldset>
       </div>
+      </Rise>
 
-      <div className={s.bench}>
+      <Rise className={s.bench} delay={270}>
         <div className={s.window} data-snow="12">
           <p className={s.left}><span>Left today</span> <b>{eth(rest)}</b> of {eth(limit)} ETH</p>
           <div className={s.glass} aria-hidden="true">
@@ -188,7 +188,7 @@ export default function Pack() {
         </div>
         <p className={s.note}>Same rules as the contract. Nothing here touches a wallet.</p>
         <noscript><p className={s.note}>The controls need JavaScript.</p></noscript>
-      </div>
+      </Rise>
       <Overhang />
     </section>
   );

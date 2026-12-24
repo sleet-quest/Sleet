@@ -1,0 +1,119 @@
+/* Above the snow (z-index 30) and its button (40), under the opening's ice (60) and the wallet window. */
+.header { position: sticky; top: 0; z-index: 45; border-bottom: 1px solid var(--line); background: var(--night-800); color: var(--fg); }
+.bar { display: flex; align-items: center; gap: 28px; height: calc(var(--head) - 1px); padding: 0 var(--gutter); }
+.brand { display: inline-flex; flex: none; align-items: center; gap: 10px; color: var(--fg); font: 700 21px/1 var(--font-display); font-stretch: 104%; text-decoration: none; }
+
+.nav { display: flex; flex: 1; align-items: center; gap: 2px; margin-left: -4px; }
+.item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--fg-soft);
+  font: 500 15px/1 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.item:hover, .item[aria-expanded='true'], .item[aria-current], .item[data-here] { color: var(--fg); }
+.item[aria-current]::after, .item[data-here]::after { content: ''; position: absolute; inset: auto 12px 6px; height: 2px; background: var(--accent); }
+.item svg { width: 10px; height: 6px; transition: transform 0.2s; }
+.item[aria-expanded='true'] svg { transform: rotate(180deg); }
+.item path { fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+.menu { position: relative; }
+.drop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  min-width: 230px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--night-900);
+  list-style: none;
+}
+/* no gap for the pointer to fall through on its way down */
+.drop::before { content: ''; position: absolute; inset: -8px 0 auto; height: 8px; }
+.drop[data-two] { grid-template-columns: repeat(2, 262px); }
+.drop[hidden] { display: none; }
+.drop a { display: grid; align-content: center; gap: 3px; min-height: 44px; padding: 10px 12px; border-radius: 3px; color: var(--fg); font-size: 15px; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.drop a:hover { background: var(--night-700); }
+.drop a:focus-visible { outline-offset: -2px; }
+.drop [aria-current] { color: var(--gilt-300); }
+.drop small, .sheet small { color: var(--fg-soft); font-size: 14px; font-weight: 400; }
+
+.side { display: flex; flex: none; align-items: center; gap: 10px; margin-left: auto; }
+.wallet, .app, .toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fg);
+  font: 600 15px/1.15 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wallet { max-width: 160px; }
+.wallet:hover, .toggle:hover { border-color: var(--accent); }
+.app { border-color: transparent; background: var(--copper-600); color: #fff; white-space: nowrap; }
+.app:hover { background: var(--ember-700); }
+.app[aria-current] { border-color: var(--gilt-300); }
+.toggle, .sheet { display: none; }
+
+@media (max-width: 1040px) {
+  .bar { gap: 14px; }
+  .item { padding: 0 8px; }
+  .item[aria-current]::after, .item[data-here]::after { inset-inline: 8px; }
+  .wallet, .app { padding: 0 13px; }
+}
+@media (max-width: 959.98px) {
+  .nav { display: none; }
+  .toggle { display: inline-flex; min-width: 72px; }
+  .sheet[data-open] {
+    position: fixed;
+    inset: var(--head) 0 0;
+    display: block;
+    padding: 20px var(--gutter) 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--night-800);
+  }
+  .sheet ul { margin: 0; padding: 0; list-style: none; }
+  .sheet li { border-bottom: 1px solid var(--line); }
+  .sheet a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; min-height: 48px; padding: 8px 2px; color: var(--fg); text-decoration: none; }
+  .sheet a:hover, .sheet [aria-current] { color: var(--gilt-300); }
+  .pages a { font: 700 22px/1.2 var(--font-display); font-stretch: 100%; }
+  .sheet h2 { margin: 32px 0 6px; color: var(--fg-soft); font: 500 14px/1.4 var(--font-data); }
+}
+@media (min-width: 640px) and (max-width: 959.98px) {
+  .sheet section ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@media (max-width: 559.98px) {
+  .app { display: none; }
+  .side { gap: 8px; }
+  .wallet { max-width: 142px; padding: 0 11px; font-size: 14px; }
+  .toggle { padding: 0 11px; font-size: 14px; }
+}
+@media (max-width: 310px) { .brand { gap: 0; font-size: 0; } .bar { gap: 6px; } .wallet, .toggle { min-width: 0; padding: 0 7px; font-size: 13px; } }
+/* Without JavaScript the menus open on hover and focus, and the phone gets the whole list on the page. */
+@media (scripting: none) {
+  .menu:is(:hover, :focus-within) .drop[hidden] { display: grid; }
+}
+@media (scripting: none) and (max-width: 959.98px) {
+  .header { position: relative; }
+  .toggle { display: none; }
+  .sheet { display: block; padding: 0 var(--gutter) 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .item svg { transition: none; } }

@@ -20,7 +20,7 @@ export const metadata = {
   openGraph: { type: 'website', siteName: 'Sleet', title: 'Sleet', description },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport = { themeColor: '#2f1810' };
+export const viewport = { themeColor: '#0f1b22' };
 
 export default function Layout({ children }) {
   // all three at once, so the page is laid out once and not again for each font

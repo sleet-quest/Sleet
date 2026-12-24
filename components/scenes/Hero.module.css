@@ -1,67 +1,53 @@
-.track { position: relative; z-index: 2; height: 220vh; }
+.track { position: relative; z-index: 2; height: 155vh; }
+/* Everything is in the flow, so nothing can overlap; the stage grows if a window is too small for it.
+   --mark, the height the crystal gets, is set in CrystalLayer.module.css. */
 .stage {
   position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: clip;
+  top: var(--head);
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: center;
-  padding: 0 clamp(20px, 5vw, 80px);
+  column-gap: 32px;
+  min-height: calc(100svh - var(--head));
+  padding: 0 var(--gutter);
 }
-.bar {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px clamp(20px, 5vw, 80px);
-}
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font: 700 20px/1 var(--font-display); font-stretch: 120%; text-decoration: none; }
-.wallet, .cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 20px;
-  border-radius: 3px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-.wallet { border: 1px solid var(--line); background: transparent; color: var(--fg); }
-.wallet:hover { border-color: var(--accent); }
-.cta { min-height: 54px; background: var(--copper-600); color: #fff; }
-.cta:hover { text-decoration: underline; text-underline-offset: 4px; }
-.copy { position: relative; z-index: 2; }
+.copy { position: relative; z-index: 2; padding: 20px 0 12px; }
 .title {
-  font: 800 clamp(44px, 7.4vw, 124px) / 0.94 var(--font-display);
-  /* the letters squeeze as the page rushes past */
-  font-stretch: calc(92% - var(--gust) * 34%);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  color: var(--snow);
+  font: 750 clamp(34px, min(5.3vw, 9.4vh), 84px) / 1 var(--font-display);
+  font-stretch: 94%;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
 }
-.title span { display: block; }
-.froze { color: transparent; -webkit-text-stroke: 1.5px var(--gilt-300); font-stretch: calc(140% - var(--gust) * 80%); }
-.lead { max-width: 46ch; margin: 28px 0 40px; color: var(--fg-soft); font-size: clamp(17px, 1.3vw, 20px); }
-.crystal { height: min(78vh, 760px); }
-@media (max-width: 820px) {
-  .stage { grid-template-columns: 1fr; align-content: end; padding-bottom: 84px; }
-  .crystal { position: absolute; inset: 62px 0 auto; height: 35svh; }
-  .title { font-size: clamp(40px, 12vw, 64px); }
-  .lead { margin: 18px 0 26px; }
+.lead { max-width: 46ch; margin: clamp(14px, 3.4vh, 28px) 0 clamp(26px, 4.6vh, 38px); color: var(--fg-soft); font-size: clamp(16px, min(1.3vw, 2.5vh), 20px); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.open { composes: solid from './shared.module.css'; }
+.how { composes: outline from './shared.module.css'; }
+.crystal { height: var(--mark); }
+@media (max-height: 520px) {
+  .copy { padding: 10px 0 2px; }
+  .lead { margin: 10px 0 22px; font-size: 15px; line-height: 1.4; }
+  .actions { gap: 8px; }
+  .actions > a { min-height: 44px; padding: 0 14px; }
 }
+/* tall and narrow: the crystal goes on top */
+@media (max-width: 820px) and (max-aspect-ratio: 1/1) {
+  .stage { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .crystal { grid-row: 1; }
+  .copy { padding: 8px 0 12px; }
+  .title { font-size: clamp(34px, min(10.2vw, 7.2vh), 76px); }
+}
+@media (max-width: 400px) {
+  .lead { font-size: 15px; line-height: 1.45; }
+  .actions { gap: 8px; }
+  .actions > a { padding: 0 14px; }
+}
+@media (max-width: 310px) { .title { font-size: 10.6vw; } }
 @media (prefers-reduced-motion: reduce) {
   .track { height: auto; }
-  .stage { position: relative; }
+  .stage { position: relative; top: 0; }
 }
 @media (scripting: none) {
   .track { height: auto; }
-  .stage { position: relative; }
-}
-/* short phones: a smaller crystal and headline, so they do not meet */
-@media (max-width: 820px) and (max-height: 740px) {
-  .crystal { height: 24svh; }
-  .title { font-size: clamp(30px, 9.2vw, 44px); }
-  .lead { margin: 12px 0 26px; font-size: 15px; line-height: 1.45; }
+  .stage { position: relative; top: 0; }
 }

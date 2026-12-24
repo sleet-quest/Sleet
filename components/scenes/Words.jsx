@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MAX_TEXT, parseLimit } from '../../lib/assist-parse';
 import { draftLink, draftProblems, listWords } from '../../lib/draft';
-import { useScene } from '../../lib/use-scene';
+import Rise from '../Rise';
 import s from './Words.module.css';
 
 const SAMPLE = 'Let my agent spend 0.01 ETH a day, half overnight, nothing at weekends, for 30 days';
@@ -61,7 +61,6 @@ function Mirror({ text, parts }) {
 
 export default function Words() {
   const root = useRef(null);
-  useScene(root); // nothing to draw, but it lets the heading follow the wind
   const mirror = useRef(null);
   const inputs = useRef({});
   const [text, setText] = useState(SAMPLE);
@@ -123,8 +122,11 @@ export default function Words() {
   const ready = begun && problems.length === 0;
 
   return (
-    <section ref={root} className={s.scene}>
-      <h2 className={s.title}>Say it in words.</h2>
+    <section ref={root} className={s.scene} id="words">
+      <Rise as="h2" className={s.title} lines={['Say it in words.']} />
+      <Rise as="p" className={s.lede} delay={90}>Type a limit the way you would say it. The numbers land in the fields, and you check each one.</Rise>
+      <div className={s.desk}>
+      <Rise delay={180}>
       <form className={s.say} onSubmit={submit}>
         <label htmlFor={`${id}text`}>Describe the limit you want</label>
         <div className={s.sheet} data-snow="14">
@@ -140,6 +142,10 @@ export default function Words() {
       </form>
 
       <div className={s.heard} role="status">{read && [ENGINES[read.engine], ...missed(read)].map((line) => <p key={line}>{line}</p>)}</div>
+      </Rise>
+
+      <Rise delay={270}>
+      <div className={s.limit} data-snow="14">
 
       <div className={s.form} role="group" aria-label="The limit, to correct">
         {FORM.map(([field, label, unit]) => {
@@ -168,6 +174,9 @@ export default function Words() {
         <p id={`${id}why`}>
           {ready ? 'You check it again there and sign it with your own wallet.' : 'Fill in every field first.'} Sleet is unaudited.
         </p>
+      </div>
+      </div>
+      </Rise>
       </div>
       <noscript><p className={s.how}>Reading a sentence needs JavaScript.</p></noscript>
     </section>

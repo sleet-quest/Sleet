@@ -1,9 +1,9 @@
-/* Every colour below was measured from the Sleet logo. Add no new hues. */
+/* The ice, copper and gilt were measured from the Sleet logo. The night colours are the owner's choice. Add no new hues. */
 :root {
-  --bark-950: #1c0d08;
-  --bark-900: #241109;
-  --bark-800: #2f1810; /* the logo's own background */
-  --bark-700: #43241a;
+  --night-950: #060c10;
+  --night-900: #0a1319;
+  --night-800: #0f1b22; /* the page */
+  --night-700: #1b2c36; /* panels */
   --ember-900: #561703;
   --ember-700: #77320d;
   --copper-600: #954611;
@@ -17,30 +17,36 @@
   --ice-100: #eef2f3;
   --snow: #f7f9fa;
 
-  --bg: var(--bark-800);
+  /* text and lines on any night colour, also on a dark panel that stands on snowfield */
+  --night-soft: #b4c3ca;
+  --night-line: rgb(247 249 250 / 0.16);
+
+  --bg: var(--night-800);
   --fg: var(--snow);
-  --fg-soft: #cdbfb6;
-  --line: rgb(247 249 250 / 0.16);
+  --fg-soft: var(--night-soft);
+  --line: var(--night-line);
   --accent: var(--copper-400);
 
   --font-display: 'Anybody Variable', 'Arial Narrow', sans-serif;
   --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-data: 'Martian Mono Variable', ui-monospace, monospace;
 
-  /* set on <html> by the snow engine, 0 to 1 */
-  --gust: 0;
+  /* The page grid: 1240px of content, one space between sections. The gutter is for padding and insets of full-width boxes. */
+  --head: 68px; /* the sticky header; HEAD in lib/use-scene.js is the same number */
+  --gutter: max(20px, 5vw, (100% - 1240px) / 2);
+  --space: clamp(96px, 14vh, 168px);
 }
 
 [data-ground='snowfield'] {
   --bg: var(--ice-100);
-  --fg: var(--bark-900);
-  --fg-soft: #5d4a41;
-  --line: rgb(36 17 9 / 0.18);
+  --fg: var(--night-900);
+  --fg-soft: #48565d;
+  --line: rgb(10 19 25 / 0.18);
   --accent: var(--copper-600);
 }
 
 [data-ground='ember'] {
-  --bg: #3a140a;
+  --bg: #221009;
   --fg-soft: #e0c3ad;
 }
 

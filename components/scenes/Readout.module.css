@@ -1,14 +1,13 @@
 /* The right side stays free for the snow button, which is fixed in that corner. */
 .row {
-  position: absolute;
-  inset: auto 0 0;
+  grid-column: 1 / -1;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 40px;
-  min-height: 76px;
-  padding: 10px 190px 10px clamp(20px, 5vw, 80px);
+  min-height: 64px;
+  padding: 8px 150px 8px 0;
   font: 400 12px/1.5 var(--font-data);
 }
 .list { display: flex; flex-wrap: wrap; gap: 2px 40px; margin: 0; }
@@ -30,7 +29,7 @@
   cursor: pointer;
 }
 @media (max-width: 820px) {
-  .row { padding: 10px 164px 10px 20px; font-size: 11px; letter-spacing: -0.03em; }
+  .row { padding: 6px 150px 14px 0; font-size: 11px; letter-spacing: -0.03em; }
   .list { display: block; }
   .list div { white-space: normal; }
 }

@@ -1,20 +1,6 @@
 /* The vault app. Solid panels, one accent, no pinned scenes. */
-.bar {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 28px;
-  padding: 18px clamp(20px, 5vw, 80px);
-}
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font: 700 20px/1 var(--font-display); font-stretch: 120%; text-decoration: none; }
-.bar nav { display: flex; flex: 1; gap: 24px; }
-.bar nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-underline-offset: 5px; white-space: nowrap; }
-.wallet { min-height: 46px; padding: 0 20px; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: var(--fg); font-weight: 600; cursor: pointer; }
-.wallet:hover { border-color: var(--accent); }
-
 .main { min-height: 70vh; }
-.section { position: relative; padding: 56px clamp(20px, 5vw, 80px) 72px; }
+.section { position: relative; padding: 56px var(--gutter) 72px; }
 .section[data-ground] { padding-block: 72px 84px; }
 .section > h2 { margin-bottom: 20px; font: 750 clamp(30px, 3.6vw, 52px) / 1.02 var(--font-display); font-stretch: 104%; }
 .section a, .strip a { color: var(--gilt-300); text-underline-offset: 4px; }
@@ -31,16 +17,16 @@
 .plain:hover { color: var(--accent); }
 
 /* the freeze button and the running transaction stay in view */
-.top { position: sticky; top: 0; z-index: 20; }
-.keep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; padding: 10px clamp(20px, 5vw, 80px); border-block: 1px solid var(--line); background: var(--bark-900); }
+.top { position: sticky; top: var(--head); z-index: 20; }
+.keep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; padding: 10px var(--gutter); border-block: 1px solid var(--line); background: var(--night-900); }
 .keep > p { font: 400 14px/1.5 var(--font-data); }
 .keep b { margin-left: 10px; color: var(--gilt-300); font-weight: 500; }
 .keep .act { display: flex; align-items: center; gap: 8px 20px; margin: 0; }
 .keep .act p { max-width: 56ch; margin: 0; font-size: 14px; line-height: 1.4; }
 .keep .buttons { flex: none; }
 .keep .act p b { margin-left: 0; }
-.strip:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 10px clamp(20px, 5vw, 80px); border-bottom: 1px solid var(--line); background: var(--bark-700); overflow-wrap: anywhere; }
-.main > .strip { position: sticky; top: 0; z-index: 20; }
+.strip:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 10px var(--gutter); border-bottom: 1px solid var(--line); background: var(--night-700); overflow-wrap: anywhere; }
+.main > .strip { position: sticky; top: var(--head); z-index: 20; }
 .strip p { flex: 1 1 40ch; }
 .strip[data-step='failed'], .strip[data-step='slow'] { background: var(--ember-900); }
 
@@ -54,8 +40,8 @@
 .full { margin-top: 14px; color: var(--fg-soft); font: 400 13px/1.7 var(--font-data); overflow-wrap: anywhere; }
 
 .money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(20px, 3vw, 44px); align-items: start; margin-top: 60px; }
-.panel { display: grid; gap: 14px; padding: 24px 26px 26px; border: 1px solid var(--line); border-radius: 4px; background: var(--bark-900); }
-.panel h2 { font: 750 clamp(24px, 2.2vw, 34px) / 1.05 var(--font-display); font-stretch: 106%; }
+.panel { display: grid; gap: 14px; padding: 24px 26px 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--night-700); }
+.panel h2 { font: 750 clamp(24px, 2.2vw, 34px) / 1.05 var(--font-display); font-stretch: 100%; }
 .field { min-width: 0; }
 .field label { font-weight: 600; }
 .entry { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--stone-400); }
@@ -63,7 +49,7 @@
 [data-ground='snowfield'] .entry:focus-within { outline-color: var(--copper-600); }
 .entry input, .entry textarea, .entry select { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 500 17px/1.5 var(--font-data); }
 .entry textarea { padding: 10px 0; resize: vertical; font-size: 15px; }
-.entry option { background: var(--bark-900); color: var(--snow); }
+.entry option { background: var(--night-900); color: var(--snow); }
 .entry span { max-width: 40%; color: var(--fg-soft); font: 400 14px/1.2 var(--font-data); overflow-wrap: anywhere; }
 .hint, .problem { min-height: 1.5em; margin-top: 4px; color: var(--fg-soft); font-size: 15px; overflow-wrap: anywhere; }
 .problem { color: var(--gilt-300); }
@@ -83,18 +69,18 @@
 
 .vaults, .agents, .addresses, .history, .steps, .facts { margin: 0; padding: 0; list-style: none; }
 .vaults { display: grid; gap: 30px; margin-top: 40px; }
-.vault { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 40px; padding: 18px 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--bark-900); }
+.vault { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 40px; padding: 18px 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--night-700); }
 .vault > a { display: inline-flex; align-items: center; min-height: 44px; font: 500 18px/1 var(--font-data); }
 .vault dl { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; margin: 0; font: 400 14px/1.6 var(--font-data); }
 .facts { display: grid; gap: 12px; max-width: 70ch; margin-bottom: 28px; }
 
 .agents { display: grid; gap: 40px; margin-top: 34px; }
-.agent { display: grid; gap: 18px; padding: 24px 26px 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--snow); }
+.agent { display: grid; gap: 18px; padding: 24px 26px 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--snow); }
 .agent h3 { font: 500 clamp(14px, 1.3vw, 18px) / 1.5 var(--font-data); overflow-wrap: anywhere; }
 .limit { display: grid; gap: 14px; }
 .can { font: 750 clamp(26px, 3.2vw, 46px) / 1.05 var(--font-display); overflow-wrap: anywhere; }
 /* full width is the whole daily limit; the pale part is what the clock leaves of it */
-.gauge { position: relative; height: 16px; border: 1px solid var(--bark-900); overflow: clip; }
+.gauge { position: relative; height: 16px; border: 1px solid var(--night-900); overflow: clip; }
 .gauge i { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .kept { background: var(--ice-500); }
 .spent { background: var(--copper-500); }
@@ -126,5 +112,4 @@
   .keep .act p { font-size: 13px; }
   .facts2 div { flex-wrap: wrap; }
 }
-@media (max-width: 460px) { .bar { column-gap: 20px; } .bar nav { gap: 16px; } }
 @media (prefers-reduced-motion: reduce) { .gauge i { transition: none; } }

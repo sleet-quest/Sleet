@@ -29,7 +29,7 @@ export default function Page() {
         What the agent has already spent today counts in full in every phase. In this example, an agent that spent 0.015 ETH while the market was open has
         nothing left once frost cuts the day to {eth(scaled(POLICY.perDay, POLICY, 1))}, until the UTC day changes.
       </p>
-      <h2>Who may be paid</h2>
+      <h2 id="who">Who may be paid</h2>
       <p>
         An agent can only pay addresses on its own list. The list counts for every asset the agent has a limit for. A new agent has an empty list, so it
         can pay nobody until the owner adds an address.
@@ -37,7 +37,7 @@ export default function Page() {
       <h2 id="verdicts">The checks, in order</h2>
       <p>The vault stops at the first rule that says no. <code>check()</code> returns its number, and a refused spend carries the same number.</p>
       <Table caption="What check() returns" head={['Number', 'Meaning']} rows={VERDICTS.map(([, words], i) => [i, words])} />
-      <h2>Changing your mind</h2>
+      <h2 id="stop">Changing your mind</h2>
       <dl>
         <div><dt>Freeze the vault</dt><dd>No agent can spend. You can still withdraw.</dd></div>
         <div><dt>Freeze an agent</dt><dd>That one agent cannot spend. Its limits stay as they are for when you unfreeze it.</dd></div>

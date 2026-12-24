@@ -1,18 +1,14 @@
-.scene { padding: clamp(70px, 10vh, 120px) clamp(20px, 5vw, 80px) clamp(110px, 17vh, 190px); }
+.scene { composes: section from './shared.module.css'; }
 .scene :focus-visible { outline-color: var(--copper-600); }
-.title {
-  font: 800 clamp(38px, 6.2vw, 104px) / 0.95 var(--font-display);
-  font-stretch: calc(76% - var(--gust) * 22%);
-  letter-spacing: -0.01em;
-}
-.lead { max-width: 56ch; margin-top: 18px; color: var(--fg-soft); font-size: clamp(17px, 1.3vw, 20px); }
+.title { composes: heading from './shared.module.css'; }
+.lead { composes: lede from './shared.module.css'; }
 .list { margin: clamp(36px, 6vh, 64px) 0 0; padding: 0; list-style: none; }
 .check {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 24px clamp(32px, 6vw, 110px);
-  padding: 34px 0 38px;
-  border-top: 1px solid var(--bark-900);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 24px clamp(28px, 4vw, 64px);
+  padding: 30px 0;
+  border-top: 1px solid var(--night-900);
 }
 .check h3 { margin: 0 0 8px; font: 750 clamp(23px, 2vw, 32px) / 1.1 var(--font-display); }
 .check form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 18px; }
@@ -24,12 +20,12 @@
   border: 1px solid var(--fg-soft);
   border-radius: 3px;
   background: var(--snow);
-  color: var(--bark-900);
+  color: var(--night-900);
   font: 500 16px/1 var(--font-data);
 }
 .check input:disabled { border-color: var(--line); background: transparent; color: var(--fg-soft); }
 .go { composes: solid from './shared.module.css'; }
-.out { min-height: 120px; font: 400 14px/1.7 var(--font-data); }
+.out { composes: panel from './shared.module.css'; padding: 18px 20px; font: 400 14px/1.7 var(--font-data); }
 .out p { color: var(--fg-soft); }
 .out dl { margin: 0; }
 .out dl div { padding: 6px 0; border-bottom: 1px solid var(--line); }
@@ -46,7 +42,7 @@
 .out .verdict { margin-top: 12px; color: var(--fg); font-weight: 600; }
 @media (max-width: 820px) {
   .check { grid-template-columns: minmax(0, 1fr); }
-  .out { min-height: 3em; font-size: 13px; }
+  .out { padding: 14px 16px; font-size: 13px; }
 }
 @media (max-width: 460px) { .out table { font-size: 12px; } .out thead th { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .out dl div, .out tbody tr { animation: none; } }

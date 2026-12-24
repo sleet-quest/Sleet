@@ -37,7 +37,7 @@ export default function Page() {
       {registry.address
         ? <Code label="log-flake.mjs">{flakeSample(registry.address)}</Code>
         : <p>The registry is not deployed yet, so there is no address to show the code with.</p>}
-      <h2>How a missing flake shows</h2>
+      <h2 id="chain">How a missing flake shows</h2>
       <p>
         For each version the registry stores one hash, the snowpack. A new flake is hashed together with the hash before it, its place in the line and everything it says. Change, drop or
         reorder one flake and every hash after it comes out different.

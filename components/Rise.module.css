@@ -1,0 +1,16 @@
+/* The clip never moves. Its inner box carries 10px of air on every side, taken back by the clip's margin,
+   so descenders and focus rings fit and nothing shows before the rise. */
+.clip { display: flow-root; margin: -10px; overflow: clip; }
+.clip + .clip { margin-top: -20px; } /* the two margins between lines collapse into one, which must undo both paddings */
+.inner { display: block; padding: 10px; }
+
+.rise[data-fill], .rise[data-fill] > .clip, .rise[data-fill] > .clip > .inner { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise[data-state='up'] > .clip > .inner { transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--wait, 0ms); }
+  .rise[data-state='down'] > .clip > .inner { transform: translateY(105%); }
+  .rise[data-rise='first']:not([data-state='down']) > .clip > .inner { animation: surface 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--wait, 0ms) both; }
+  /* the opening's ice falls away first */
+  :global(html:is([data-opening='wait'], [data-opening='play'])) .rise > .clip > .inner { animation-play-state: paused; }
+}
+@keyframes surface { from { transform: translateY(105%); } }

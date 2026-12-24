@@ -1,23 +1,22 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { clamp, lerp } from '../../lib/motion';
-import { phaseAt } from '../../lib/market/clock';
+import { useRef } from 'react';
+import { clamp, lerp, smooth } from '../../lib/motion';
 import { AMOUNT, CHECKS, MEMO, shortHash } from '../../lib/storm-example';
 import { useScene } from '../../lib/use-scene';
-import { useSnow } from '../Snow';
+import Rise from '../Rise';
 import s from './Storm.module.css';
 
-// Sideways only on a wide window with motion allowed; the same words are in Storm.module.css.
-const SIDEWAYS = '(min-width: 821px) and (prefers-reduced-motion: no-preference)';
-const LENGTH = 370; // vw, the whole wire
-const STOPS = [88, 146, 204, 262, 320]; // vw along it
-const height = (x) => 29 + 5 * Math.sin(x / 26) + 2.4 * Math.sin(x / 11 + 1); // svh from the top
-const FROM = 25;
-const TO = 330;
-const TICKS = 22; // vw the bead travels while the checks tick through
+// Sideways only on a wide, tall enough window with motion allowed; the same words are in Storm.module.css.
+const SIDEWAYS = '(min-width: 821px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)';
+const WIRE = 72; // px, the height the wire swings in
+const sag = (u) => WIRE / 2 + 13 * Math.sin(u * 23) + 5 * Math.sin(u * 51 + 1); // px down at 0 to 1 along it
+const wire = `M${Array.from({ length: 241 }, (_, i) => `${(i / 240) * 3000} ${sag(i / 240).toFixed(2)}`).join('L')}`;
 
-const wire = `M${Array.from({ length: LENGTH / 2 + 1 }, (_, i) => `${i * 2} ${height(i * 2).toFixed(2)}`).join('L')}`;
-const place = (i) => ({ '--x': `${STOPS[i]}vw`, '--y': `${height(STOPS[i]).toFixed(2)}svh` });
+// The row rests at each panel and glides to the next one.
+const rests = (progress) => {
+  const at = Math.min(3, Math.floor(progress * 4));
+  return (at + smooth((progress * 4 - at - 0.22) / 0.56)) / 4;
+};
 
 const Data = ({ rows }) => (
   <dl className={s.data}>
@@ -52,52 +51,57 @@ const PANELS = [
 
 export default function Storm() {
   const root = useRef(null);
+  const stage = useRef(null);
   const track = useRef(null);
   const bead = useRef(null);
   const stops = useRef([]);
   const ticks = useRef(null);
-  const box = useRef({ wide: false, vw: 0, top: 0, height: 0, at: [], tall: 0 });
-  const was = useRef({ storm: false, lit: -1, ticked: -1 });
-  const snow = useSnow();
+  const box = useRef({ wide: false, view: 0, long: 1, stops: [], top: 0, height: 0, at: [], tall: 0 });
+  const was = useRef({ active: -1, ticked: -1, long: 0 });
 
   useScene(root, {
     read() {
       const b = box.current;
       b.wide = window.matchMedia(SIDEWAYS).matches;
-      b.vw = root.current.clientWidth / 100;
-      if (b.wide) return;
+      if (b.wide) {
+        b.view = stage.current.offsetWidth;
+        b.long = track.current.offsetWidth;
+        b.stops = stops.current.map((el) => ({ x: el.offsetLeft + el.offsetWidth / 2, w: el.offsetWidth }));
+        return;
+      }
       b.top = track.current.getBoundingClientRect().top;
       b.height = track.current.offsetHeight;
       b.at = stops.current.map((el) => el.offsetTop + 34);
       b.tall = ticks.current.offsetHeight;
     },
-    draw(progress, { top, bottom, vh, calm }) {
+    draw(progress, { vh, calm }) {
       const b = box.current;
       const w = was.current;
-      const storm = top < vh * 0.5 && bottom > vh * 0.5;
-      if (storm !== w.storm) {
-        w.storm = storm;
-        snow.current?.setWeather(storm ? 'deep' : phaseAt(Math.floor(Date.now() / 1000)).name);
-      }
-
-      let lit;
+      let active;
       let checked;
       if (b.wide) {
-        const x = lerp(FROM, TO, progress);
-        track.current.style.transform = `translate3d(${(-progress * (LENGTH - 100) * b.vw).toFixed(1)}px, 0, 0)`;
-        bead.current.style.transform = `translate3d(${(x * b.vw).toFixed(1)}px, ${((height(x) * vh) / 100).toFixed(1)}px, 0)`;
-        lit = STOPS.filter((stop) => x >= stop).length;
-        checked = (x - STOPS[2]) / TICKS;
+        const along = rests(progress);
+        const x = lerp(b.stops[0].x, b.stops.at(-1).x, along);
+        track.current.style.transform = `translate3d(${(-along * (b.long - b.view)).toFixed(1)}px, 0, 0)`;
+        bead.current.style.transform = `translate3d(${x.toFixed(1)}px, ${sag(x / b.long).toFixed(1)}px, 0)`;
+        const far = b.stops.map((stop) => Math.abs(stop.x - x));
+        active = far.indexOf(Math.min(...far));
+        const { x: middle, w: width } = b.stops[2];
+        checked = (progress - 0.43) / 0.12 + (x > middle + width / 2);
+        if (w.long !== b.long) {
+          w.long = b.long;
+          stops.current.forEach((el, i) => el.style.setProperty('--hang', `${(WIRE - sag(b.stops[i].x / b.long)).toFixed(1)}px`));
+        }
       } else {
         const y = calm ? b.height : clamp(vh * 0.55 - b.top, 0, b.height);
         track.current.style.transform = '';
         bead.current.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-        lit = b.at.filter((at) => y >= at).length;
+        active = b.at.filter((at) => y >= at).length - 1;
         checked = (y - b.at[2]) / b.tall;
       }
-      if (lit !== w.lit) {
-        w.lit = lit;
-        stops.current.forEach((el, i) => el.toggleAttribute('data-lit', i < lit));
+      if (active !== w.active) {
+        w.active = active;
+        stops.current.forEach((el, i) => el.toggleAttribute('data-active', i === active));
       }
       const ticked = Math.floor(clamp(checked) * CHECKS.length);
       if (ticked !== w.ticked) {
@@ -107,42 +111,42 @@ export default function Storm() {
     },
   });
 
-  // leaving the page in the middle of the storm must not leave the storm behind
-  useEffect(() => () => {
-    if (was.current.storm) snow.current?.setWeather(phaseAt(Math.floor(Date.now() / 1000)).name);
-    was.current.storm = false;
-  }, [snow]);
-
   return (
-    <section ref={root} className={s.scene} aria-labelledby="storm">
-      <div className={s.stage}>
-        <p className={s.example}><b>Example</b> No vault, agent or payment here is real.</p>
-        <div ref={track} className={s.track}>
-          <svg className={s.wire} viewBox={`0 0 ${LENGTH} 100`} preserveAspectRatio="none" aria-hidden="true">
-            <path d={wire} vectorEffect="non-scaling-stroke" />
-          </svg>
-          <h2 id="storm" className={s.title}><span>One spend</span> <span>through the storm.</span></h2>
-          <ol className={s.stops}>
-            {PANELS.map(({ title, body }, i) => (
-              <li key={title} ref={(el) => { stops.current[i] = el; }} className={s.stop} style={place(i)}>
-                <div className={s.panel} data-snow="16">
-                  <h3>{title}</h3>
-                  {body ?? (
-                    <>
-                      <p>Ten questions, always in this order. The first no ends it and nothing is paid.</p>
-                      <ol ref={ticks} className={s.checks}>
-                        {CHECKS.map((text) => (
-                          <li key={text}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4 8-9" /></svg>{text}</li>
-                        ))}
-                      </ol>
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <i ref={bead} className={s.bead} aria-hidden="true" />
+    <section ref={root} className={s.scene} id="storm" aria-labelledby="storm-title">
+      <div ref={stage} className={s.stage}>
+        <div className={s.head}>
+          <Rise as="h2" id="storm-title" className={s.title} lines={['One spend through the storm.']} />
+          <Rise as="p" className={s.lede} delay={90}><b>Example</b> What happens between an agent asking and the money leaving. Nothing here is real.</Rise>
         </div>
+        <Rise className={s.row} delay={180}>
+          <div ref={track} className={s.track}>
+            <svg className={s.wire} viewBox={`0 0 3000 ${WIRE}`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={wire} vectorEffect="non-scaling-stroke" />
+            </svg>
+            <ol className={s.stops}>
+              {PANELS.map(({ title, body }, i) => (
+                <li key={title} ref={(el) => { stops.current[i] = el; }} className={s.stop}>
+                  <Rise className={s.one}>
+                    <div className={s.panel} data-snow="16">
+                      <h3>{title}</h3>
+                      {body ?? (
+                        <>
+                          <p>Ten questions, always in this order. The first no ends it and nothing is paid.</p>
+                          <ol ref={ticks} className={s.checks}>
+                            {CHECKS.map((text) => (
+                              <li key={text}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4 8-9" /></svg>{text}</li>
+                            ))}
+                          </ol>
+                        </>
+                      )}
+                    </div>
+                  </Rise>
+                </li>
+              ))}
+            </ol>
+            <i ref={bead} className={s.bead} aria-hidden="true" />
+          </div>
+        </Rise>
       </div>
     </section>
   );

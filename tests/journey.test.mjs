@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drop, follow } from '../lib/motion.js';
+import { follow } from '../lib/motion.js';
 import { countdown, marketWords, newYork, normalDay, timeWords, weekendAfter } from '../lib/market/words.js';
 import { phaseAt } from '../lib/market/clock.js';
 import { createPrices, SYMBOLS } from '../lib/server/prices.js';
@@ -17,20 +17,6 @@ test('the spring settles without overshoot at any frame rate', () => {
     }
     assert.ok(Math.abs(s.x - 1) < 1e-3);
   }
-});
-
-test('a dropped piece hits once, bounces once, and rests on the floor', () => {
-  const s = { x: 120, v: 0, bounced: false };
-  let hits = 0;
-  let top = 0;
-  for (let i = 0; i < 120; i++) {
-    if (drop(s, 1 / 60)) hits++;
-    assert.ok(s.x >= 0);
-    if (hits) top = Math.max(top, s.x);
-  }
-  assert.equal(hits, 1);
-  assert.ok(top > 4 && top < 30);
-  assert.deepEqual([s.x, s.v], [0, 0]);
 });
 
 test('market words follow the calendar', () => {

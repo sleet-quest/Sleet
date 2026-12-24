@@ -5,7 +5,7 @@ import { createSnow } from '../lib/snow/engine';
 import s from './Snow.module.css';
 
 const SnowContext = createContext({ current: null });
-/** useSnow().current?.burst(x, y) and .setWeather('deep') from any client component */
+/** useSnow().current?.setWeather('deep') and .burst(x, y) from any client component */
 export const useSnow = () => useContext(SnowContext);
 
 export default function Snow({ children }) {
@@ -36,7 +36,7 @@ export default function Snow({ children }) {
   return (
     <SnowContext.Provider value={api}>
       <canvas ref={back} className={s.back} aria-hidden="true" />
-      <div className={s.page}>{children}</div>
+      {children}
       <canvas ref={front} className={s.front} aria-hidden="true" />
       <button type="button" className={s.toggle} onClick={toggle} aria-pressed={paused}>
         {paused ? 'Let it snow' : 'Hold the snow'}

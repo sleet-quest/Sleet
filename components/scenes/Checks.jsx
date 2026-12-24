@@ -1,6 +1,6 @@
 'use client';
 import { useId, useRef, useState } from 'react';
-import { useScene } from '../../lib/use-scene';
+import Rise from '../Rise';
 import s from './Checks.module.css';
 
 const WAITING = 'Waiting for the contracts to be deployed';
@@ -31,7 +31,8 @@ function Check({ title, text, button, waiting, run, children }) {
 
   const { result } = state;
   return (
-    <li className={s.check}>
+    <Rise as="li">
+      <div className={s.check}>
       <div>
         <h3>{title}</h3>
         <p>{text}</p>
@@ -63,7 +64,8 @@ function Check({ title, text, button, waiting, run, children }) {
         )}
         {typeof result?.ok === 'boolean' && <p className={s.verdict}>{VERDICT[result.ok]}</p>}
       </div>
-    </li>
+      </div>
+    </Rise>
   );
 }
 
@@ -73,13 +75,11 @@ const positive = (form, name, max) => {
 };
 
 export default function Checks({ deployed }) {
-  const root = useRef(null);
-  useScene(root); // nothing to draw, but it lets the heading follow the wind
   const id = useId();
   return (
-    <section ref={root} className={s.scene} data-ground="snowfield">
-      <h2 className={s.title}>Check it yourself.</h2>
-      <p className={s.lead}>These run in your browser and ask the source directly. Our server is only one of the two sides.</p>
+    <section id="checks" className={s.scene} data-ground="snowfield">
+      <Rise as="h2" className={s.title} lines={['Check it yourself.']} />
+      <Rise as="p" className={s.lead} delay={90}>These run in your browser and ask the source directly. Our server is only one of the two sides.</Rise>
       <ol className={s.list}>
         <Check
           title="Read the clock" button="Read the clock" waiting={!deployed}

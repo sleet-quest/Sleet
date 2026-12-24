@@ -1,57 +1,45 @@
-.track { position: relative; z-index: 2; height: 320vh; }
+.track { position: relative; z-index: 2; height: 225vh; }
 /* The panels are steps going down; each one waits for its piece of the crystal. */
 .stage {
   position: sticky;
-  top: 0;
+  top: var(--head);
   display: grid;
-  grid-template: 61svh minmax(0, 1fr) / 1fr 1.05fr 1.1fr;
-  column-gap: clamp(20px, 3vw, 48px);
-  height: 100svh;
-  padding: 0 clamp(20px, 5vw, 80px);
+  grid-template: min(62%, 100% - 270px) minmax(0, 1fr) / repeat(3, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.6vw, 36px);
+  height: calc(100svh - var(--head));
+  padding: 0 var(--gutter);
   overflow: clip;
 }
-.title {
-  grid-area: 1 / 1 / 2 / 4;
-  padding-top: 10svh;
-  font: 800 clamp(34px, 4.4vw, 72px) / 1 var(--font-display);
-  font-stretch: calc(112% - var(--gust) * 52%);
-  letter-spacing: -0.015em;
-}
-.title span { display: block; white-space: nowrap; }
-.panel {
-  grid-row: 2;
-  align-self: start;
-  padding: 26px 26px 28px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bark-700);
-}
-.panel:nth-of-type(2) { margin-top: 6svh; }
-.panel:nth-of-type(3) { margin-top: 12svh; }
-.panel h3 { margin: 0 0 6px; font: 750 clamp(22px, 1.9vw, 30px) / 1.1 var(--font-display); font-stretch: 112%; }
-.panel p { color: var(--snow); }
+.head { grid-area: 1 / 1 / 2 / 4; padding-top: clamp(32px, 7vh, 80px); }
+.title { composes: heading from './shared.module.css'; }
+.lede { composes: lede from './shared.module.css'; max-width: none; }
+.step { grid-row: 2; align-self: start; }
+.step:nth-of-type(3) { margin-top: 4svh; }
+.step:nth-of-type(4) { margin-top: 8svh; }
+.panel { composes: panel from './shared.module.css'; padding: 24px 26px 26px; }
+.step[data-on] .panel { border-color: var(--copper-400); }
+.panel h3 { margin: 0 0 6px; font: 750 clamp(22px, 1.9vw, 28px) / 1.1 var(--font-display); font-stretch: 100%; }
 @media (max-width: 820px) {
   /* one ledge under the pieces; each panel rises over the one before */
-  .stage { grid-template: 48svh auto minmax(0, 1fr) / minmax(0, 1fr); }
-  .panel, .panel:nth-of-type(2), .panel:nth-of-type(3) { grid-area: 2 / 1; align-self: stretch; margin: 0; }
-  .panel { padding: 20px 20px 22px; }
-  .title { grid-area: 3 / 1; padding-top: 28px; font-size: clamp(24px, 7.3vw, 56px); }
+  .stage { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding-bottom: 84px; }
+  .head { grid-area: 1 / 1; }
+  .step, .step:nth-of-type(3), .step:nth-of-type(4) { grid-area: 3 / 1; align-self: stretch; margin: 0; }
+  .panel { min-height: 152px; padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .track { height: auto; }
-  .stage { position: relative; }
+  .stage { position: relative; top: 0; }
 }
 /* Stacked panels would hide each other when nothing moves them. */
 @media (max-width: 820px) and (prefers-reduced-motion: reduce) {
   .stage { display: block; height: auto; padding-bottom: 80px; }
-  .title { padding-top: 60px; }
-  .panel, .panel:nth-of-type(2), .panel:nth-of-type(3) { margin-top: 44svh; }
+  .step, .step:nth-of-type(3), .step:nth-of-type(4) { margin-top: 44svh; }
 }
 @media (scripting: none) {
   .track { height: auto; }
-  .stage { position: relative; }
+  .stage { position: relative; top: 0; }
 }
 @media (max-width: 820px) and (scripting: none) {
   .stage { display: block; height: auto; padding-bottom: 80px; }
-  .panel, .panel:nth-of-type(2), .panel:nth-of-type(3) { margin-top: 32px; }
+  .step, .step:nth-of-type(3), .step:nth-of-type(4) { margin-top: 32px; }
 }

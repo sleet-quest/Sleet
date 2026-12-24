@@ -1,4 +1,7 @@
+import LateWallet from '../components/LateWallet';
+import SiteHeader from '../components/SiteHeader';
 import CrystalLayer, { FallProvider } from '../components/scenes/CrystalLayer';
+import Features from '../components/scenes/Features';
 import Hero from '../components/scenes/Hero';
 import WindLine from '../components/scenes/WindLine';
 import Shards from '../components/scenes/Shards';
@@ -21,10 +24,12 @@ export default function Page() {
   const day = normalDay(Math.floor(Date.now() / 1000));
   return (
     <>
+      <SiteHeader Wallet={LateWallet} />
       <main>
         <FallProvider>
           <CrystalLayer>
             <Hero token={tokenAddress} />
+            <Features day={day} />
             <WindLine />
             <Shards />
           </CrystalLayer>

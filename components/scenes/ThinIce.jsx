@@ -1,7 +1,4 @@
-'use client';
-import { useRef } from 'react';
-import { smooth } from '../../lib/motion';
-import { useScene } from '../../lib/use-scene';
+import Rise from '../Rise';
 import Overhang from './Overhang';
 import s from './ThinIce.module.css';
 
@@ -15,41 +12,13 @@ const LINES = [
 ];
 
 export default function ThinIce() {
-  const root = useRef(null);
-  const items = useRef([]);
-  const seen = useRef([]);
-  const wrote = useRef([]);
-
-  useScene(root, {
-    read() {
-      seen.current = items.current.map((el) => {
-        const { top, height } = el.getBoundingClientRect();
-        return top + height / 2;
-      });
-    },
-    // The ice is whole near the bottom of the window and gone by the middle, both ways.
-    draw(_, { vh, calm }) {
-      items.current.forEach((el, i) => {
-        const clear = calm ? 1 : smooth((vh * 0.88 - seen.current[i]) / (vh * 0.36));
-        if (wrote.current[i] === clear) return; // most lines are fully whole or fully clear
-        wrote.current[i] = clear;
-        const [left, right] = el.lastElementChild.children;
-        left.style.opacity = right.style.opacity = (0.93 * (1 - clear)).toFixed(3);
-        left.style.transform = `translate3d(${(-clear * 7).toFixed(2)}%, 0, 0) rotate(${(-clear * 1.6).toFixed(2)}deg)`;
-        right.style.transform = `translate3d(${(clear * 7).toFixed(2)}%, 0, 0) rotate(${(clear * 1.6).toFixed(2)}deg)`;
-      });
-    },
-  });
-
   return (
-    <section ref={root} className={s.scene} data-ground="ember">
-      <h2 className={s.title}>Where the ice is thin.</h2>
+    <section id="risks" className={s.scene} data-ground="ember">
+      <Rise as="h2" className={s.title} lines={['Where the ice is thin.']} />
+      <Rise as="p" className={s.lede} delay={90}>Six things to know before you put money in.</Rise>
       <ul className={s.list}>
         {LINES.map((line, i) => (
-          <li key={line} ref={(el) => { items.current[i] = el; }}>
-            <p>{line}</p>
-            <div className={s.ice} aria-hidden="true"><i /><i /></div>
-          </li>
+          <Rise as="li" key={line} delay={(i % 2) * 90}><p>{line}</p></Rise>
         ))}
       </ul>
       <Overhang />

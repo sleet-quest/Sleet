@@ -1,37 +1,27 @@
-/* A vertical list with the wire on the left, for phones, reduced motion and no JavaScript.
+/* A vertical list with the wire on the left, for phones, low windows, reduced motion and no JavaScript.
    The sideways track at the end of this file replaces it on wide windows. */
-.scene { position: relative; padding: 110px 0 120px; }
-.example { margin: 0 clamp(20px, 5vw, 80px) 18px; color: var(--fg-soft); font: 400 13px/1.5 var(--font-data); }
-.example b { margin-right: 10px; padding: 3px 8px; border: 1px solid var(--gilt-300); border-radius: 3px; color: var(--gilt-300); font-weight: 500; }
-.track { position: relative; margin: 0 clamp(20px, 5vw, 80px); padding-left: 34px; }
+.scene { position: relative; padding: var(--space) 0; overflow-x: clip; }
+.head { padding: 0 var(--gutter); }
+.title { composes: heading from './shared.module.css'; }
+.lede { composes: lede from './shared.module.css'; max-width: 100ch; }
+.lede b { margin-right: 8px; padding: 3px 8px; border: 1px solid var(--gilt-300); border-radius: 3px; color: var(--gilt-300); font: 400 13px/1.5 var(--font-data); }
+.track { position: relative; margin: 48px var(--gutter) 0; padding-left: 34px; }
 .track::before { content: ''; position: absolute; inset: 0 auto 0 6px; width: 3px; background: var(--copper-500); }
 .wire { display: none; }
-.title {
-  padding-bottom: 34px;
-  font: 800 clamp(42px, 13vw, 90px) / 0.92 var(--font-display);
-  font-stretch: calc(62% - var(--gust) * 12%);
-}
-.title span { display: block; }
-.stops { display: grid; gap: 56px; margin: 0; padding: 0; list-style: none; }
-.stop { position: relative; max-width: 620px; }
+.stops { display: grid; gap: 48px; margin: 0; padding: 0; list-style: none; }
+.stop { position: relative; max-width: 640px; }
 .stop::before { content: ''; position: absolute; top: 33px; left: -27px; width: 27px; height: 3px; background: var(--copper-500); }
-.panel { padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--bark-900); }
-.panel h3 {
-  margin: 0 0 8px;
-  color: transparent;
-  font: 800 clamp(26px, 2.5vw, 40px) / 1.05 var(--font-display);
-  font-stretch: 80%;
-  -webkit-text-stroke: 1px var(--ice-300);
-}
-.stop[data-lit] h3 { color: var(--snow); -webkit-text-stroke-color: transparent; }
-.data { margin: 14px 0 0; font: 400 13px/1.75 var(--font-data); }
+.panel { composes: panel from './shared.module.css'; padding: 22px 22px 24px; transition: opacity 0.4s, border-color 0.4s; }
+.stop[data-active] .panel { border-color: var(--gilt-300); }
+.panel h3 { margin: 0 0 8px; font: 750 clamp(24px, 2.2vw, 32px) / 1.08 var(--font-display); font-stretch: 96%; }
+.data { margin: 16px 0 0; font: 400 13px/1.9 var(--font-data); }
 .data div { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); }
 .data dt { color: var(--fg-soft); }
 .data dd { margin: 0; color: var(--gilt-300); text-align: right; overflow-wrap: anywhere; }
-.checks { display: grid; gap: 5px 20px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.45; }
+.checks { display: grid; gap: 6px 20px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.45; }
 .checks li { display: flex; gap: 10px; }
 .checks svg { flex: none; width: 15px; height: 15px; margin-top: 4px; }
-.checks path { fill: none; stroke: var(--copper-400); stroke-width: 3; opacity: 0; }
+.checks path { fill: none; stroke: var(--copper-400); stroke-width: 3; opacity: 0; transition: opacity 0.3s; }
 .checks [data-done] path { opacity: 1; }
 .bead {
   position: absolute;
@@ -43,37 +33,29 @@
   border-radius: 50%;
   background: var(--snow);
 }
+/* In the list every panel rises by itself and the long row stays still. In the sideways track it is the other way round. */
+@media not ((min-width: 821px) and (min-height: 680px)) { .row > [data-clip] > * { transform: none !important; } }
 @media (scripting: none) {
   .bead { display: none; }
-  .panel h3 { color: var(--snow); -webkit-text-stroke: 0; }
   .checks path { opacity: 1; }
 }
 
 /* the same query as SIDEWAYS in Storm.jsx */
-@media (min-width: 821px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .scene { height: 420vh; padding: 0; }
-  .stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
-  .example { position: absolute; top: 4svh; left: 0; z-index: 2; }
-  .track { width: 370vw; height: 100%; margin: 0; padding: 0; will-change: transform; }
+@media (min-width: 821px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .scene { height: 295vh; padding: 0; overflow: visible; }
+  .stage { position: sticky; top: var(--head); display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 3vh, 36px); height: calc(100svh - var(--head)); padding-top: 36px; overflow: clip; }
+  .track { width: max-content; margin: 0; padding: 0 max(20px, 5vw, (100vw - 1240px) / 2); will-change: transform; }
   .track::before { display: none; }
-  .wire { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-  .wire path { fill: none; stroke: var(--copper-500); stroke-width: 4; }
-  .title { position: absolute; top: 48svh; left: 5vw; padding: 0; font-size: min(10.4vw, 20svh); white-space: nowrap; }
-  .stops { display: block; }
-  .stop { position: absolute; top: calc(var(--y) + 7svh); left: calc(var(--x) - 17vw); width: 34vw; max-width: none; }
-  .stop::before { top: -7svh; left: calc(17vw - 1px); width: 3px; height: 7svh; }
-  .stop:nth-child(3) { left: calc(var(--x) - 21vw); width: 42vw; }
-  .stop:nth-child(3)::before { left: calc(21vw - 1px); }
-  .panel { padding: 26px 30px 28px; font-size: clamp(16px, 1.35vw, 21px); }
-  .data { font-size: clamp(13px, 1vw, 16px); }
-  .checks { font-size: clamp(15px, 1.15vw, 18px); }
-  .bead { top: -11px; left: -11px; width: 22px; height: 22px; }
-}
-@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .checks { grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; }
-}
-@media (min-width: 821px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .panel { padding: 14px 20px 16px; font-size: 15px; line-height: 1.4; }
-  .data { margin-top: 8px; font-size: 12px; line-height: 1.6; }
-  .checks { margin-top: 8px; gap: 2px 16px; font-size: 14px; }
+  .wire { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 72px; overflow: visible; }
+  .wire path { fill: none; stroke: var(--copper-500); stroke-width: 3; }
+  .stops { display: flex; align-items: flex-start; gap: clamp(24px, 2.6vw, 40px); padding-top: 72px; }
+  .stop { flex: none; width: clamp(400px, 37vw, 540px); max-width: none; }
+  .stop:nth-child(3) { width: clamp(480px, 46vw, 660px); }
+  .stop::before { top: calc(var(--hang, 36px) * -1); left: calc(50% - 1px); width: 2px; height: var(--hang, 36px); }
+  .panel { padding: 24px 28px 26px; font-size: clamp(16px, 1.3vw, 19px); }
+  .stop:not([data-active]) .panel { opacity: 0.72; }
+  .data { font-size: clamp(13px, 1vw, 15px); }
+  .checks { grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; font-size: clamp(14px, 1.12vw, 17px); }
+  .one > [data-clip] > * { transform: none !important; }
+  .bead { top: -9px; left: -9px; width: 18px; height: 18px; }
 }

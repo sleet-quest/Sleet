@@ -1,26 +1,11 @@
-.scene {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(36px, 7vh, 72px);
-  min-height: 100vh;
-  padding: 80px 0;
-  overflow-x: clip;
-}
-.title, .source { padding: 0 clamp(20px, 5vw, 80px); }
-.title {
-  font: 700 clamp(26px, 3.5vw, 60px) / 1.05 var(--font-display);
-  font-stretch: calc(135% - var(--gust) * 70%);
-  letter-spacing: -0.01em;
-}
-.title span { display: block; }
+.scene { composes: section from './shared.module.css'; z-index: 2; padding-inline: 0; overflow-x: clip; }
+.title { composes: heading from './shared.module.css'; padding: 0 var(--gutter); }
+.lede { composes: lede from './shared.module.css'; max-width: none; padding: 0 var(--gutter); }
 .line {
-  padding: 18px 0;
+  margin: clamp(32px, 5vh, 52px) 0 20px;
+  padding: 20px 0;
   border-block: 1px solid var(--line);
-  /* the bark behind the words keeps them readable where they cross the crystal */
-  background: var(--bark-900);
+  background: var(--night-900);
   overflow: clip;
 }
 .line:focus-visible { outline-offset: -4px; }
@@ -30,25 +15,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 clamp(26px, 3.6vw, 56px) / 1.2 var(--font-display);
+  font: 400 clamp(26px, 3.4vw, 52px) / 1.2 var(--font-display);
 }
 .prices li { padding-right: 1.6em; white-space: nowrap; }
-.prices b { font-weight: 800; font-stretch: 75%; }
+.prices b { font-weight: 750; font-stretch: 90%; }
 .number { font: 400 0.72em/1 var(--font-data); }
 .change { color: var(--gilt-300); font: 400 0.42em/1 var(--font-data); }
 .change small { color: var(--fg-soft); font-size: 1em; }
-.wait { padding: 0 clamp(20px, 5vw, 80px); font: 400 clamp(20px, 2.4vw, 34px) / 1.6 var(--font-display); }
-.source { max-width: 900px; color: var(--fg-soft); font-size: 15px; }
-@media (max-width: 820px) {
-  .change { font-size: 0.5em; }
-  .title { font-size: clamp(20px, 6.4vw, 52px); font-stretch: calc(108% - var(--gust) * 48%); }
-}
+.wait { padding: 0 var(--gutter); font: 400 clamp(20px, 2.4vw, 34px) / 1.6 var(--font-display); }
+.source { padding: 0 var(--gutter); color: var(--fg-soft); font-size: 15px; }
+@media (max-width: 820px) { .change { font-size: 0.5em; } }
 @media (prefers-reduced-motion: reduce) {
-  .scene { min-height: 0; padding: 120px 0; }
   .track { width: auto; }
-  .prices { flex-wrap: wrap; padding: 0 clamp(20px, 5vw, 80px); font-size: clamp(22px, 2.4vw, 36px); }
+  .prices { flex-wrap: wrap; padding: 0 var(--gutter); font-size: clamp(22px, 2.4vw, 36px); }
   .prices[aria-hidden] { display: none; }
 }
-@media (scripting: none) {
-  .line { display: none; }
-}
+@media (scripting: none) { .line { display: none; } }
