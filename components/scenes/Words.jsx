@@ -29,6 +29,25 @@ function missed({ missing, unread }) {
   return out;
 }
 
+const ENGINES = {
+  model: 'Read by a small AI model and checked against your words. Check every number.',
+  rules: 'Read by fixed rules. Check every number.',
+  local: 'Our server did not answer, so fixed rules in your browser read it. Check every number.',
+};
+
+/** Asks the server, and reads the sentence here when that fails. */
+async function readLimit(text) {
+  try {
+    const reply = await fetch('/api/assist', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(25_000),
+    });
+    if (reply.ok) return await reply.json();
+  } catch {
+    // offline or too slow: the same rules are here too
+  }
+  return { engine: 'local', ...parseLimit(text) };
+}
+
 /** The text again, with the understood pieces marked. It sits exactly under the textarea's own letters. */
 function Mirror({ text, parts }) {
   const out = [];
@@ -49,11 +68,18 @@ export default function Words() {
   const [read, setRead] = useState(null); // the last parse, while the text has not changed since
   const [draft, setDraft] = useState(EMPTY);
   const [begun, setBegun] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const asked = useRef(0); // the newest question; typing makes an older answer worthless
   const id = useId();
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const result = parseLimit(text);
+    if (busy) return;
+    const mine = ++asked.current;
+    setBusy(true);
+    const result = await readLimit(text);
+    if (mine !== asked.current) return;
+    setBusy(false);
     setRead(result);
     setDraft({ ...EMPTY, ...result.values });
     setBegun(true);
@@ -105,15 +131,15 @@ export default function Words() {
           <div ref={mirror} className={s.mirror} aria-hidden="true"><Mirror text={text} parts={read?.parts ?? []} /></div>
           <textarea
             id={`${id}text`} rows={1} maxLength={MAX_TEXT} spellCheck={false} value={text}
-            onChange={(e) => { setText(e.target.value); setRead(null); }}
+            onChange={(e) => { setText(e.target.value); setRead(null); asked.current += 1; setBusy(false); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }}
           />
         </div>
-        <button type="submit" className={s.read}>Read this limit</button>
-        <span className={s.how}>Read by fixed rules in your browser. Nothing is sent.</span>
+        <button type="submit" className={s.read} aria-disabled={busy}>{busy ? 'Reading this limit' : 'Read this limit'}</button>
+        <span className={s.how}>Sent to our server, read there by a small AI model or by fixed rules, and not stored.</span>
       </form>
 
-      <div className={s.heard} role="status">{read && missed(read).map((line) => <p key={line}>{line}</p>)}</div>
+      <div className={s.heard} role="status">{read && [ENGINES[read.engine], ...missed(read)].map((line) => <p key={line}>{line}</p>)}</div>
 
       <div className={s.form} role="group" aria-label="The limit, to correct">
         {FORM.map(([field, label, unit]) => {

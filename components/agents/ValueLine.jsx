@@ -19,8 +19,8 @@ function steps(low, high) {
   return list;
 }
 
-/** The agent's value against the S&P 500, both from 1 at the first hour. `hours`: [seconds, value, index]. */
-export default function ValueLine({ hours }) {
+/** Two lines from 1 at the first hour, the agent against the S&P 500 if not said otherwise. `hours`: [seconds, first, second]. */
+export default function ValueLine({ hours, names = ['This agent', 'S&P 500'], title = 'Value', against = ', against the S&P 500' }) {
   const [at, setAt] = useState(null);
   const all = hours.flatMap(([, value, index]) => (index === null ? [value] : [value, index]));
   const room = Math.max((Math.max(...all) - Math.min(...all)) * 0.12, 0.001);
@@ -52,21 +52,21 @@ export default function ValueLine({ hours }) {
   };
   return (
     <figure className={s.chart}>
-      <figcaption>Value since {utc(hours[0][0])}, hour by hour, against the S&amp;P 500</figcaption>
+      <figcaption>{title} since {utc(hours[0][0])}, hour by hour{against}</figcaption>
       <dl className={s.legend}>
-        <div><dt><i className={s.agentKey} />This agent</dt><dd>{change(shown[1])}</dd></div>
-        <div><dt><i className={s.indexKey} />S&amp;P 500</dt><dd>{change(shown[2])}</dd></div>
+        <div><dt><i className={s.agentKey} />{names[0]}</dt><dd>{change(shown[1])}</dd></div>
+        <div><dt><i className={s.indexKey} />{names[1]}</dt><dd>{change(shown[2])}</dd></div>
         <div><dt>Hour</dt><dd>{utc(shown[0])}</dd></div>
       </dl>
       <div
         className={s.plot} role="slider" tabIndex={0} aria-label="Hour on the value line" aria-valuemin={0} aria-valuemax={last} aria-valuenow={at ?? last}
-        aria-valuetext={`${utc(shown[0])}: this agent ${change(shown[1])}, S&P 500 ${change(shown[2])}`}
+        aria-valuetext={`${utc(shown[0])}: ${names[0]} ${change(shown[1])}, ${names[1]} ${change(shown[2])}`}
         onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}
       >
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
           {steps(low - 1, high - 1).map((v) => <line key={v} className={s.grid} x1="0" x2={W} y1={y(v + 1)} y2={y(v + 1)} />)}
-          <path className={s.indexLine} d={path(2)} />
           <path className={s.agentLine} d={path(1)} />
+          <path className={s.indexLine} d={path(2)} />
           {at !== null && <line className={s.cross} x1={x(at)} x2={x(at)} y1="0" y2={H} />}
         </svg>
         {steps(low - 1, high - 1).map((v) => <span key={v} aria-hidden="true" style={{ top: `${(y(v + 1) / H) * 100}%` }}>{Number((v * 100).toFixed(3))}%</span>)}

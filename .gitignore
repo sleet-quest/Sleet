@@ -8,6 +8,7 @@ node_modules
 *.pem
 *.key
 contracts/test/art.json
+contracts/test/art.json.*.tmp
 
 # Kept on the owner's computer, not in the public repo
 /prompts/

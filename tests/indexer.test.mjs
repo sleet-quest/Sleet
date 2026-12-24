@@ -10,6 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { createPublicClient, createTestClient, createWalletClient, encodeEventTopics, http, pad, parseEther, stringToHex, toHex, zeroAddress, zeroHash } from 'viem';
 import { foundry } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
+import { artifacts } from './artifacts.mjs';
 import { index, syncOne, withLock } from '../lib/server/indexer.js';
 import { getAgent, listAgents, listFlakes, readCursor, vaultHistory } from '../lib/server/reads.js';
 import { updateScores } from '../lib/server/scores.js';
@@ -50,7 +51,7 @@ test('from the chain to the pages', { skip: anvil ? false : 'anvil is not instal
   await db.exec(read('../db/02_app_role.sql'));
   await db.exec('SET ROLE sleet_app');
 
-  const art = JSON.parse(read('../contracts/test/art.json'));
+  const art = artifacts();
   const done = async (hash) => {
     const receipt = await client.waitForTransactionReceipt({ hash });
     assert.equal(receipt.status, 'success');

@@ -9,6 +9,7 @@ import { createServer } from 'node:net';
 import { createPublicClient, createTestClient, createWalletClient, http, parseEther, zeroAddress, zeroHash } from 'viem';
 import { foundry } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
+import { artifacts } from './artifacts.mjs';
 import { explain } from '../lib/vault/errors.js';
 import { policyArgs, toLimits } from '../lib/vault/forms.js';
 import { agentsFrom, extend } from '../lib/vault/history.js';
@@ -37,7 +38,7 @@ test('create a vault, set a limit, spend, be refused, withdraw everything', { sk
   const node = spawn(anvil, ['--port', String(port), '--silent', '--timestamp', String(at('2026-12-28T16:00:00Z'))]);
   t.after(() => node.kill());
 
-  const art = read('../contracts/test/art.json');
+  const art = artifacts();
   const calendar = read('../data/sessions.json');
   const transport = http(`http://127.0.0.1:${port}`);
   const client = createPublicClient({ chain: foundry, transport, pollingInterval: 20 });

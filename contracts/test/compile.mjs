@@ -16,5 +16,8 @@ const out=JSON.parse(solc.compile(JSON.stringify({language:'Solidity',sources,se
 for(const e of out.errors||[])console.log(e.formattedMessage);
 if((out.errors||[]).some(e=>e.severity==='error'))process.exit(1);
 const art={};for(const f in out.contracts)for(const n in out.contracts[f]){const c=out.contracts[f][n];art[n]={abi:c.abi,bytecode:'0x'+c.evm.bytecode.object};if(!f.startsWith('Mocks'))console.log(n,c.evm.deployedBytecode.object.length/2,'bytes');}
-fs.writeFileSync(new URL('art.json',import.meta.url),JSON.stringify(art));
-for(const n of ['SleetClock','SleetRegistry','SleetVault','SleetVaultFactory'])fs.writeFileSync(new URL('../../data/abi/'+n+'.json',import.meta.url),JSON.stringify(art[n].abi,null,1));
+// The tests can run this twice at once: each run writes its own file, then puts it in place whole.
+const artOnly=process.argv.includes('--art-only');const place=new URL('art.json',import.meta.url);const own=new URL(`art.json.${process.pid}.tmp`,import.meta.url);
+fs.writeFileSync(own,JSON.stringify(art));
+try{fs.renameSync(own,place)}catch(e){fs.rmSync(own,{force:true});if(!artOnly||!fs.existsSync(place))throw e}
+if(!artOnly)for(const n of ['SleetClock','SleetRegistry','SleetVault','SleetVaultFactory'])fs.writeFileSync(new URL('../../data/abi/'+n+'.json',import.meta.url),JSON.stringify(art[n].abi,null,1));
