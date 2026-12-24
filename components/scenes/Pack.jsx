@@ -17,7 +17,7 @@ const START = 1_798_050_000; // any fixed moment works; "Next day" adds 24 hours
 const DAY = 86_400;
 const MARKETS = ['Open', 'Shut overnight', 'Weekend or holiday'];
 const FROST = [0, 0.6, 0.95]; // how far up the sides the frost creeps
-const STILL = [900, 380];
+const STILL = [1200, 380]; // wider than any box it stands in, so only its sides are cut
 const loadBlock = () => import('../../lib/stage/block');
 const FRESH = { spentToday: 0n, spentTotal: 0n, day: 0 };
 

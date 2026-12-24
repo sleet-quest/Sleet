@@ -1,6 +1,6 @@
 import { json, route } from '../../../lib/server/http';
-import { getPrices } from '../../../lib/server/prices';
+import { pricesNow } from '../../../lib/server/stored-prices';
 
 export const dynamic = 'force-dynamic';
 
-export const GET = route(async () => json({ source: 'Hyperliquid stock perps', ...(await getPrices()) }));
+export const GET = route(async () => json({ source: 'Hyperliquid stock perps', ...(await pricesNow()) }));

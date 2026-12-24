@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { phaseAt } from '../lib/market/clock';
 import { current, NAV } from '../lib/site-nav';
 import { useSnow } from './Snow';
+import SnowSwitch from './SnowSwitch';
 import s from './SiteHeader.module.css';
 
 const LINGER = 180; // ms a menu stays when the pointer slips off it
@@ -79,7 +80,7 @@ export default function SiteHeader({ Wallet }) {
         return;
       }
       if (e.key !== 'Tab') return;
-      const stops = [button, ...sheet.current.querySelectorAll(REACH)];
+      const stops = [button, ...sheet.current.querySelectorAll(REACH)].filter((el) => el.getClientRects().length);
       const at = stops.indexOf(document.activeElement);
       const next = at + (e.shiftKey ? -1 : 1);
       if (at >= 0 && next >= 0 && next < stops.length) return;
@@ -160,6 +161,7 @@ export default function SiteHeader({ Wallet }) {
           })}
         </nav>
         <div className={s.side}>
+          <SnowSwitch icon className={s.snow} />
           <Wallet className={s.wallet} />
           <a href="/app" className={s.app} aria-current={current('/app', path)}>Open app</a>
           <button ref={menu} type="button" className={s.toggle} aria-expanded={full} aria-controls={`${id}sheet`} onClick={() => setFull(!full)}>
@@ -178,6 +180,7 @@ export default function SiteHeader({ Wallet }) {
             <ul>{item.links.map((link) => <li key={link.name}><NavLink link={link} path={path} /></li>)}</ul>
           </section>
         ))}
+        <SnowSwitch className={s.sheetSnow} />
       </nav>
     </header>
   );

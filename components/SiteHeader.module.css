@@ -1,4 +1,4 @@
-/* Above the snow (z-index 30) and its button (40), under the opening's ice (60) and the wallet window. */
+/* Above the snow (z-index 30), under the opening's ice (60) and the wallet window. */
 .header { position: sticky; top: 0; z-index: 45; border-bottom: 1px solid var(--line); background: var(--night-800); color: var(--fg); }
 .bar { display: flex; align-items: center; gap: 28px; height: calc(var(--head) - 1px); padding: 0 var(--gutter); }
 .brand { display: inline-flex; flex: none; align-items: center; gap: 10px; color: var(--fg); font: 700 21px/1 var(--font-display); font-stretch: 104%; text-decoration: none; }
@@ -78,6 +78,13 @@
   .item[aria-current]::after, .item[data-here]::after { inset-inline: 8px; }
   .wallet, .app { padding: 0 13px; }
 }
+/* the whole bar with the snow button, and room for a connected wallet */
+@media (min-width: 960px) and (max-width: 1010px) {
+  .bar { gap: 10px; }
+  .item { padding: 0 5px; }
+  .item[aria-current]::after, .item[data-here]::after { inset-inline: 5px; }
+  .side { gap: 6px; }
+}
 @media (max-width: 959.98px) {
   .nav { display: none; }
   .toggle { display: inline-flex; min-width: 72px; }
@@ -100,6 +107,12 @@
 @media (min-width: 640px) and (max-width: 959.98px) {
   .sheet section ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 }
+/* on a phone the snow's button is in the panel, not in the bar */
+.sheetSnow { display: none; }
+@media (max-width: 639.98px) {
+  .side .snow { display: none; }
+  .sheet .sheetSnow { display: inline-flex; margin-top: 32px; }
+}
 @media (max-width: 559.98px) {
   .app { display: none; }
   .side { gap: 8px; }
@@ -112,6 +125,7 @@
   .menu:is(:hover, :focus-within) .drop[hidden] { display: grid; }
 }
 @media (scripting: none) and (max-width: 959.98px) {
+  .sheet .sheetSnow { display: none; }
   .header { position: relative; }
   .toggle { display: none; }
   .sheet { display: block; padding: 0 var(--gutter) 24px; }

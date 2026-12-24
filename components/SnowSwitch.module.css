@@ -1,0 +1,42 @@
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fg);
+  font: 500 15px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.switch:hover { border-color: var(--accent); }
+.switch svg { flex: none; width: 20px; height: 20px; }
+.switch path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.switch .off { stroke: var(--gilt-300); stroke-width: 2; }
+.icon { width: 44px; height: 44px; padding: 0; }
+.icon::after {
+  content: attr(data-tip) / '';
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--night-900);
+  color: var(--fg);
+  font: 500 14px/1 var(--font-body);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.icon:focus-visible::after { opacity: 1; }
+@media (hover: hover) { .icon:hover::after { opacity: 1; } }
+@media (scripting: none) { .switch { display: none; } }

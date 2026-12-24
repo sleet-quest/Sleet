@@ -8,18 +8,3 @@
    everything else stays under it. The wallet window, which Reown renders, is far higher. */
 .back { z-index: -1; }
 .front { z-index: 30; }
-.toggle {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 40;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--night-800);
-  color: var(--fg);
-  font: 500 12px/1 var(--font-data);
-  cursor: pointer;
-}
-.toggle:hover { border-color: var(--accent); }

@@ -12,7 +12,7 @@ import { foundry } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
 import { artifacts } from './artifacts.mjs';
 import { index, syncOne, withLock } from '../lib/server/indexer.js';
-import { getAgent, listAgents, listFlakes, readCursor, vaultHistory } from '../lib/server/reads.js';
+import { getAgent, listAgents, listFlakes, markPrices, readCursor, readStatus, vaultHistory, within } from '../lib/server/reads.js';
 import { updateScores } from '../lib/server/scores.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -119,6 +119,19 @@ test('from the chain to the pages', { skip: anvil ? false : 'anvil is not instal
       await sql`UPDATE sleet.cursors SET locked_til = 'epoch'`;
     });
     assert.ok(await run());
+  });
+
+  await t.test('the status is read from the database alone, and does not wait for a slow one', async () => {
+    const { block } = await readCursor(sql);
+    assert.deepEqual(await readStatus(sql), { block, lagMinutes: 0, lastPriceAt: null });
+    const at = Date.parse('2026-12-24T09:00:00Z');
+    await markPrices(sql, at);
+    await markPrices(sql, at - 60_000);
+    assert.equal((await readStatus(sql)).lastPriceAt, '2026-12-24T09:00:00.000Z');
+    const began = Date.now();
+    assert.equal(await within(50, new Promise(() => {})), null);
+    assert.ok(Date.now() - began < 1000);
+    assert.equal(await within(5000, Promise.resolve('here')), 'here');
   });
 
   await t.test('no time left: it says how far it got and stays old', async () => {

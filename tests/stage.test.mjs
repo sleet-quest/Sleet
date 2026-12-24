@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { lagWords, lightWords, statusWords } from '../lib/city-words.js';
 import { phaseAt } from '../lib/market/clock.js';
 import { COLUMNS } from '../lib/site-footer.js';
-import { blockStill, ICE_BLOCK, slab } from '../lib/stage/block.js';
+import { BASE, blockStill, ICE_BLOCK, slab } from '../lib/stage/block.js';
 import { chainStill } from '../lib/stage/chain.js';
 import { CITY, cityStill, count, LIT } from '../lib/stage/city.js';
 import { box, volume } from '../lib/stage/solid.js';
@@ -23,6 +23,21 @@ test('solids are closed and face outward, also after a cut', () => {
 test('a slice is as thick as the spend', () => {
   const xs = slab(ICE_BLOCK, 0.25, 0.5).flatMap(([, ...points]) => points.map((p) => p[0]));
   near(Math.max(...xs) - Math.min(...xs), 0.25 * 2 * (0.95 + 0.03));
+});
+
+test('the block fills its frame at every limit and stands on a plinth hardly wider than itself', () => {
+  const wide = (faces) => Math.max(...faces.flatMap(([, ...points]) => points.map((p) => Math.abs(p[0]))));
+  assert.ok(wide(BASE) <= 1.15 * wide(ICE_BLOCK));
+  const picture = (high) => blockStill({ high, open: high, wide: 1, frost: 0 }, 1200, 380);
+  const top = (paths) => Math.min(...paths.flatMap(({ d }) => [...d.matchAll(/[ML]\S+ (-?[\d.]+)/g)].map((m) => Number(m[1])))) / 380;
+  assert.ok(top(picture(0.4)) > 0.2 && top(picture(0.4)) < 0.32, String(top(picture(0.4))));
+  assert.ok(top(picture(1)) > 0.01, String(top(picture(1))));
+  assert.ok(picture(0.02).length > blockStill({ high: 0, open: 0.02, wide: 1, frost: 0 }, 1200, 380).length);
+});
+
+test('no window is red', () => {
+  const fills = [0, 1, 2].flatMap((phase) => cityStill(phase, 600, 180)).map((p) => p.fill);
+  assert.ok(!fills.includes('#561703') && fills.includes('#1b2c36'));
 });
 
 test('the city stays under 60,000 triangles and its lights follow the phase', () => {
