@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { phaseAt } from '../lib/market/clock';
 import { current, NAV } from '../lib/site-nav';
+import GitHubLink from './GitHubLink';
 import { useSnow } from './Snow';
 import SnowSwitch from './SnowSwitch';
 import s from './SiteHeader.module.css';
@@ -12,10 +13,7 @@ const WIDE = '(min-width: 960px)';
 const REACH = 'a[href], button:not([disabled])';
 
 const NavLink = ({ link, path, ...rest }) => (
-  <a
-    href={link.href} aria-current={current(link.href, path)}
-    {...(link.out && { target: '_blank', rel: 'noreferrer' })} {...rest}
-  >
+  <a href={link.href} aria-current={current(link.href, path)} {...rest}>
     <span>{link.name}</span>{link.line && <small>{link.line}</small>}
   </a>
 );
@@ -161,6 +159,7 @@ export default function SiteHeader({ Wallet }) {
           })}
         </nav>
         <div className={s.side}>
+          <GitHubLink className={s.git} />
           <SnowSwitch icon className={s.snow} />
           <Wallet className={s.wallet} />
           <a href="/app" className={s.app} aria-current={current('/app', path)}>Open app</a>
@@ -180,7 +179,7 @@ export default function SiteHeader({ Wallet }) {
             <ul>{item.links.map((link) => <li key={link.name}><NavLink link={link} path={path} /></li>)}</ul>
           </section>
         ))}
-        <SnowSwitch className={s.sheetSnow} />
+        <div className={s.sheetTools}><SnowSwitch /><GitHubLink /></div>
       </nav>
     </header>
   );

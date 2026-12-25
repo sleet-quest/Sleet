@@ -1,0 +1,4 @@
+/* The same square as the snow's button. */
+a.link[href] { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 3px; color: var(--fg); }
+.link:hover { border-color: var(--accent); }
+.link svg { width: 20px; height: 20px; fill: currentColor; }

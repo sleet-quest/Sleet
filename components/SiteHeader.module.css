@@ -95,14 +95,14 @@
   .item[aria-current]::after, .item[data-here]::after { inset-inline: 8px; }
   .wallet, .app { padding: 0 13px; }
 }
-/* a connected wallet takes more of the bar, so the bar is tighter then; under 1280px there is room for the logo only */
-@media (min-width: 960px) and (max-width: 1420px) {
+/* a connected wallet takes more of the bar, so the bar is tighter then; under 1360px there is room for the logo only */
+@media (min-width: 960px) {
   .bar:has(.chain, .wrong) { gap: 14px; }
   .bar:has(.chain, .wrong) .item { padding: 0 8px; }
   .bar:has(.chain, .wrong) .nav .item::after { inset-inline: 8px; }
   .wrong .wallet { padding: 0 12px; font-size: 14px; }
 }
-@media (min-width: 960px) and (max-width: 1279.98px) {
+@media (min-width: 960px) and (max-width: 1359.98px) {
   .bar:has(.chain, .wrong) { gap: 10px; }
   .bar:has(.chain, .wrong) .item { padding: 0 5px; }
   .bar:has(.chain, .wrong) .nav .item::after { inset-inline: 5px; }
@@ -113,12 +113,19 @@
   .wrong b { font-size: 12px; }
   .wrong .wallet { max-width: 150px; min-height: 42px; }
 }
-/* the whole bar with the snow button, and room for a connected wallet */
-@media (min-width: 960px) and (max-width: 1010px) {
-  .bar { gap: 10px; }
+/* the whole bar with GitHub and the snow button, and room for a connected wallet */
+@media (min-width: 960px) and (max-width: 1240px) {
+  .bar { gap: 14px; }
   .item { padding: 0 5px; }
   .item[aria-current]::after, .item[data-here]::after { inset-inline: 5px; }
   .side { gap: 6px; }
+}
+@media (min-width: 640px) and (max-width: 959.98px) { .bar:has(.wrong) { gap: 8px; } .bar:has(.wrong) .side { gap: 6px; } }
+@media (min-width: 960px) and (max-width: 1060px) {
+  .bar { gap: 8px; }
+  .nav { gap: 0; }
+  .brand { gap: 0; font-size: 0; }
+  .wallet, .app { padding: 0 10px; }
 }
 @media (max-width: 959.98px) {
   .nav { display: none; }
@@ -142,11 +149,11 @@
 @media (min-width: 640px) and (max-width: 959.98px) {
   .sheet section ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 }
-/* on a phone the snow's button is in the panel, not in the bar */
-.sheetSnow { display: none; }
+/* on a phone GitHub and the snow's button are in the panel, not in the bar */
+.sheetTools { display: none; }
 @media (max-width: 639.98px) {
-  .side .snow { display: none; }
-  .sheet .sheetSnow { display: inline-flex; margin-top: 32px; }
+  .side :is(.git.git, .snow) { display: none; }
+  .sheetTools { display: flex; gap: 10px; margin-top: 32px; }
 }
 @media (max-width: 559.98px) {
   .app { display: none; }
@@ -177,7 +184,6 @@
   .menu:is(:hover, :focus-within) .drop[hidden] { display: grid; }
 }
 @media (scripting: none) and (max-width: 959.98px) {
-  .sheet .sheetSnow { display: none; }
   .header { position: relative; }
   .toggle { display: none; }
   .sheet { display: block; padding: 0 var(--gutter) 24px; }

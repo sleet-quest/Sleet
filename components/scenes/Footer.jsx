@@ -2,6 +2,7 @@ import { clock, factory, registry } from '../../lib/contracts';
 import { onBlockscout } from '../../lib/links';
 import { COLUMNS } from '../../lib/site-footer';
 import CopyAddress from '../CopyAddress';
+import GitHubLink from '../GitHubLink';
 import City from './City';
 import FooterBackdrop from './FooterBackdrop';
 import FooterStatus from './FooterStatus';
@@ -19,7 +20,7 @@ export default function Footer({ city = false, now }) {
         <div className={s.lead}>
           <a href="/" className={s.brand}><img src="/sleet-mark.webp" alt="" width="34" height="53" />Sleet</a>
           <p>When the market freezes, so does your agent.</p>
-          <a href="/app" className={s.open} data-snow="9">Open a vault</a>
+          <div className={s.doors}><a href="/app" className={s.open} data-snow="9">Open a vault</a><GitHubLink /></div>
         </div>
         <nav className={s.links} aria-label="Footer">
           {COLUMNS.map(({ name, links }) => (

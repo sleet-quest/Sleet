@@ -11,6 +11,7 @@
 .lead { display: grid; align-content: start; justify-items: start; gap: 20px; }
 .lead p { max-width: 22ch; margin-bottom: 12px; font-size: 18px; text-wrap: balance; }
 .brand { display: inline-flex; align-items: center; gap: 16px; color: var(--fg); font: 700 clamp(30px, 3vw, 42px) / 1 var(--font-display); font-stretch: 104%; text-decoration: none; }
+.doors { display: flex; align-items: center; gap: 12px; }
 .open { composes: solid from './shared.module.css'; }
 
 .links { display: grid; grid-template-columns: repeat(3, auto) minmax(270px, auto); justify-content: space-between; gap: 32px 28px; }
