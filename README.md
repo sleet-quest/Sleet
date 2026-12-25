@@ -15,12 +15,12 @@
 
 </div>
 
-<img src=".github/assets/hero.webp" alt="The Sleet front page: the headline, falling snow and the ice and copper crystal, with the New York market status along the bottom" width="100%">
+<img src=".github/assets/hero.webp" alt="The Sleet front page: the headline, falling snow and a steel robot in a valley of ice, with the New York market status along the bottom" width="100%">
 
 <table>
   <tr>
     <td width="50%"><img src=".github/assets/limit-block.webp" alt="A block of ice at half the height of its gilt outline, labelled 0.0100 of 0.0100 ETH left today"></td>
-    <td width="50%"><img src=".github/assets/frozen-city.webp" alt="A city of ice towers around the Sleet crystal at night, most windows dark"></td>
+    <td width="50%"><img src=".github/assets/frozen-city.webp" alt="A city of ice towers around a tall clock tower at night, most windows dark"></td>
   </tr>
   <tr>
     <td>Example: overnight, half of a daily limit is left. The outline is the limit while New York is open.</td>

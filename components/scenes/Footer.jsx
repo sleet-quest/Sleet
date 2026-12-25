@@ -3,6 +3,7 @@ import { onBlockscout } from '../../lib/links';
 import { COLUMNS } from '../../lib/site-footer';
 import CopyAddress from '../CopyAddress';
 import City from './City';
+import FooterBackdrop from './FooterBackdrop';
 import FooterStatus from './FooterStatus';
 import s from './Footer.module.css';
 
@@ -52,6 +53,7 @@ export default function Footer({ city = false, now }) {
         <FooterStatus />
         <p className={s.last}>© 2026 Sleet. Unaudited. Not financial advice. Not affiliated with Robinhood, NYSE, Nasdaq or Hyperliquid.</p>
       </div>
+      {city && <FooterBackdrop />}
     </footer>
   );
 }

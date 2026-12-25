@@ -26,7 +26,7 @@ export default function City({ now: first }) {
 
   return (
     <div ref={box} className={s.city}>
-      <Scene3D className={s.view} state={state} load={load} label={`A city of ice towers in deep snow around the Sleet crystal. ${words}`}>
+      <Scene3D className={s.view} state={state} load={load} label={`A city of ice towers in deep snow around a tall clock tower. ${words}`}>
         <img src={STILLS[phase]} alt="" width="1800" height="540" loading="lazy" decoding="async" />
       </Scene3D>
       <p className={s.words}>{words}</p>

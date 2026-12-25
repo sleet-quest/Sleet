@@ -1,0 +1,4 @@
+/* The full width of the window, right under the footer's last line and on the same night. */
+.root { background: var(--night-950); }
+.view { height: clamp(340px, 62vh, 620px); background: radial-gradient(42% 60% at 34% 30%, rgb(191 196 196 / 0.13), transparent 100%); mask-image: linear-gradient(transparent, #000 22% 88%, transparent); }
+@media (max-width: 820px) { .view { height: clamp(300px, 48vh, 420px); } }

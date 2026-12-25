@@ -1,8 +1,8 @@
 import LateWallet from '../components/LateWallet';
 import SiteHeader from '../components/SiteHeader';
-import CrystalLayer, { FallProvider } from '../components/scenes/CrystalLayer';
 import Features from '../components/scenes/Features';
 import Hero from '../components/scenes/Hero';
+import Keeper from '../components/scenes/Keeper';
 import WindLine from '../components/scenes/WindLine';
 import Shards from '../components/scenes/Shards';
 import FrozenClock from '../components/scenes/FrozenClock';
@@ -27,22 +27,19 @@ export default function Page() {
     <>
       <SiteHeader Wallet={LateWallet} />
       <main>
-        <FallProvider>
-          <CrystalLayer>
-            <Hero token={tokenAddress} />
-            <Features day={day} />
-            <WindLine />
-            <Shards />
-          </CrystalLayer>
-          <FrozenClock day={day} weekend={weekendAfter(day.open)} />
-          <Pack />
-          <Storm />
-          <Words />
-          <Record />
-          <Checks deployed={contractsReady} />
-          <ThinIce />
-          <Ending contracts={contractsReady ? onBlockscout(factory.address) : CONTRACT_SOURCE} />
-        </FallProvider>
+        <Hero token={tokenAddress} />
+        <Features day={day} />
+        <WindLine />
+        <Shards />
+        <FrozenClock day={day} weekend={weekendAfter(day.open)} />
+        <Pack />
+        <Storm />
+        <Keeper />
+        <Words />
+        <Record />
+        <Checks deployed={contractsReady} />
+        <ThinIce />
+        <Ending contracts={contractsReady ? onBlockscout(factory.address) : CONTRACT_SOURCE} />
       </main>
       <Footer city now={now} />
     </>

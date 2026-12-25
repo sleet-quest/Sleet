@@ -1,0 +1,13 @@
+.track { position: relative; height: 200vh; }
+.stage { position: sticky; top: var(--head); display: grid; align-items: end; height: calc(100svh - var(--head)); overflow: clip; }
+.view {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 52% at 42% 46%, rgb(198 127 58 / 0.2), rgb(191 196 196 / 0.08) 55%, transparent 100%);
+  mask-image: linear-gradient(transparent, #000 14% 80%, transparent);
+}
+.view::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(15 27 34 / 0.72) 60%); }
+.copy { position: relative; z-index: 1; padding: 0 var(--gutter) clamp(28px, 6vh, 64px); }
+.title { composes: heading from './shared.module.css'; }
+@media (prefers-reduced-motion: reduce) { .track { height: auto; } .stage { position: relative; top: 0; } }
+@media (scripting: none) { .track { height: auto; } .stage { position: relative; top: 0; } }

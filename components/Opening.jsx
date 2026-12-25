@@ -131,21 +131,12 @@ function prepare(canvas, burst) {
   needles(shade, 0.8, 1, 0.6); // a cool edge under white needles, so the ferns read on pale glass
   needles(white, 0, 0, 0);
 
-  const mark = new Image();
-  mark.src = '/sleet-logo.webp';
   const pane = (g) => {
     g.globalAlpha = FROST;
     g.fillStyle = ice;
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 1;
   };
-  const logo = (g) => {
-    if (!mark.complete || !mark.naturalWidth) return;
-    const h = Math.min(240, H * 0.32);
-    const w = (h * mark.naturalWidth) / mark.naturalHeight;
-    g.drawImage(mark, cx - w / 2, cy - h / 2, w, h);
-  };
-
   const rayPaths = rays.map(line);
   const ringPaths = rings.map((segments) => {
     const p = new Path2D();
@@ -172,7 +163,6 @@ function prepare(canvas, burst) {
     const g = layer();
     pane(g);
     g.drawImage(frost.canvas, 0, 0, W, H);
-    logo(g);
     glass = ctx.createPattern(g.canvas, 'no-repeat');
     glass.setTransform(new DOMMatrix().scale(1 / dpr));
     burst(cx, cy);
@@ -207,7 +197,6 @@ function prepare(canvas, burst) {
       ctx.clip();
       ctx.drawImage(frost.canvas, 0, 0, W, H);
       ctx.restore();
-      logo(ctx);
       return;
     }
     if (!glass) freeze();
