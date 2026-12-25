@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { formatUnits } from 'viem';
 import { draftProblems } from '../../lib/draft';
 import { policyArgs, readAddresses, toLimits } from '../../lib/vault/forms';
-import { localTime, money, percent, policySentence, recipientsSentence } from '../../lib/vault/words';
+import { localTime, money, percent, policySentence, recipientsSentence, short } from '../../lib/vault/words';
 import { scaled, spentToday } from '../../lib/vault-rules';
+import Deck, { Pager } from '../console/Deck';
 import LimitFields, { TextField } from './LimitFields';
-import Overhang from '../scenes/Overhang';
 import { Act } from './Writer';
 import { ETH } from './use-chain';
 import s from './app.module.css';
@@ -63,74 +63,102 @@ function Change({ agent, limit, asset, v, contract, stop, done }) {
   const limits = wrong ? null : toLimits(draft, asset.decimals);
   const expiry = wrong ? 0 : v.time + Number(draft.days) * DAY;
   return (
-    <div className={s.edit}>
-      <LimitFields draft={draft} onChange={setDraft} problems={problems} symbol={asset.symbol} />
-      <p className={s.hint}>What the agent has already spent keeps counting against the new limits.</p>
-      <Act
-        label="Change the limits" stop={stop ?? wrong}
-        say={limits && policySentence({ agent: agent.agent, limits, asset, end: localTime(expiry) })}
-        make={() => ({ call: { ...contract, functionName: 'setPolicy', args: policyArgs(agent.agent, limit.asset, limits, expiry) } })}
-        onEnd={(end) => end === 'confirmed' && done()}
-      />
-    </div>
+    <Deck cards={[
+      { id: 'limit', title: 'The new limits', problem: wrong ?? null, body: (
+        <>
+          <LimitFields draft={draft} onChange={setDraft} problems={problems} symbol={asset.symbol} />
+          <p className={s.hint}>What the agent has already spent keeps counting against them.</p>
+        </>
+      ) },
+      { id: 'sign', title: 'Check it and sign', body: (
+        <Act
+          label="Change the limits" stop={stop ?? wrong}
+          say={limits && policySentence({ agent: agent.agent, limits, asset, end: localTime(expiry) })}
+          make={() => ({ call: { ...contract, functionName: 'setPolicy', args: policyArgs(agent.agent, limit.asset, limits, expiry) } })}
+          onEnd={(end) => end === 'confirmed' && done()}
+        />
+      ) },
+    ]}
+    />
   );
 }
 
 function Addresses({ agent, v, contract, stop }) {
   const [text, setText] = useState('');
-  const { list, problem } = readAddresses(text, { [v.address]: 'The vault cannot pay itself.' });
+  const [adding, setAdding] = useState(agent.recipients.length === 0);
+  const { list: more, problem } = readAddresses(text, { [v.address]: 'The vault cannot pay itself.' });
   const set = (addresses, allowed) => () => ({ call: { ...contract, functionName: 'setRecipients', args: [agent.agent, addresses, allowed] } });
   return (
-    <div className={s.edit}>
-      {agent.recipients.length === 0 && <p>This agent cannot pay anyone until you add an address.</p>}
-      <ul className={s.addresses}>
-        {agent.recipients.map((to) => (
-          <li key={to}><Act label={`Remove ${to}`} quiet stop={stop} say={recipientsSentence(agent.agent, [to], false)} make={set([to], false)} /></li>
-        ))}
-      </ul>
-      <TextField label="Addresses to add, one on each line" rows={3} maxLength={4000} value={text} onChange={setText} problem={text ? problem : null} />
-      <Act
-        label="Add the addresses" stop={stop ?? problem} say={!problem && recipientsSentence(agent.agent, list, true)}
-        make={set(list, true)} onEnd={(end) => end === 'confirmed' && setText('')}
-      />
+    <div className={s.fill}>
+      <div className={s.actions}>
+        <button type="button" className={s.plain} aria-pressed={!adding} onClick={() => setAdding(false)}>Allowed now: {agent.recipients.length}</button>
+        <button type="button" className={s.plain} aria-pressed={adding} onClick={() => setAdding(true)}>Add addresses</button>
+      </div>
+      {adding ? (
+        <div className={s.edit}>
+          <TextField label="Addresses to add, one on each line" rows={3} maxLength={4000} value={text} onChange={setText} problem={text ? problem : null} />
+          <Act
+            label="Add the addresses" stop={stop ?? problem} say={!problem && recipientsSentence(agent.agent, more, true)}
+            make={set(more, true)} onEnd={(end) => { if (end === 'confirmed') { setText(''); setAdding(false); } }}
+          />
+        </div>
+      ) : (
+        <div className={s.fit}>
+          {agent.recipients.length === 0 ? <p>This agent cannot pay anyone until you add an address.</p> : (
+            <Pager list={agent.recipients} tall={150} name="Allowed addresses">
+              {(rows) => (
+                <ul className={s.addresses}>
+                  {rows.map((to) => <li key={to}><Act label={`Remove ${to}`} quiet stop={stop} say={recipientsSentence(agent.agent, [to], false)} make={set([to], false)} /></li>)}
+                </ul>
+              )}
+            </Pager>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
+/** One agent: first how it stands, then one thing at a time that can be done with it. */
 function Agent({ agent, v, contract, stop, tokens }) {
   const [open, setOpen] = useState(null); // 'freeze', 'revoke', 'addresses', or the asset whose limits change
-  const toggle = (name) => setOpen(open === name ? null : name);
-  const tab = (name, label) => <button key={name} type="button" className={s.plain} aria-expanded={open === name} onClick={() => toggle(name)}>{label}</button>;
+  const [which, setWhich] = useState(0); // the asset on show, for an agent with several
   const freeze = agent.frozen ? 'Unfreeze' : 'Freeze';
-  const readable = agent.limits.filter((l) => tokens[l.asset]?.decimals != null);
-  const editing = readable.find((l) => l.asset === open);
-  return (
-    <li className={s.agent}>
-      <h3>{agent.agent}</h3>
-      {agent.frozen && <p className={s.notice}>You have frozen this agent. It cannot spend.</p>}
-      {agent.limits.map((limit) => (
-        <div key={limit.asset} className={s.limit}>
-          {limit.asset !== ETH.asset && <p className={s.hint}>Token {limit.asset}</p>}
-          <Limit limit={limit} asset={tokens[limit.asset]} v={v} />
+  const limit = agent.limits[Math.min(which, agent.limits.length - 1)];
+  const asset = tokens[limit.asset];
+  const back = () => setOpen(null);
+  if (!open) {
+    return (
+      <div className={s.agent}>
+        <h3>{agent.agent}</h3>
+        {agent.frozen && <p className={s.notice}>Frozen by you. It cannot spend.</p>}
+        {agent.limits.length > 1 && (
+          <div className={s.actions}>
+            {agent.limits.map((l, i) => <button key={l.asset} type="button" className={s.plain} aria-pressed={l === limit} onClick={() => setWhich(i)}>{tokens[l.asset]?.symbol ?? short(l.asset)}</button>)}
+          </div>
+        )}
+        <Limit limit={limit} asset={asset} v={v} />
+        {!agent.recipients.length && <p className={s.notice}>The limit is set, but the agent cannot pay anyone until you add an address.</p>}
+        <div className={s.pick}>
+          {asset?.decimals != null && <button type="button" className={s.outline} onClick={() => setOpen(limit.asset)}>Change limits</button>}
+          <button type="button" className={s.outline} onClick={() => setOpen('addresses')}>Addresses: {agent.recipients.length}</button>
+          <button type="button" className={s.outline} onClick={() => setOpen('freeze')}>{freeze}</button>
+          <button type="button" className={s.outline} onClick={() => setOpen('revoke')}>Revoke</button>
         </div>
-      ))}
-      <p className={agent.recipients.length ? undefined : s.notice}>
-        {agent.recipients.length ? `May pay ${agent.recipients.length === 1 ? '1 address' : `${agent.recipients.length} addresses`}.` : 'The limit is set, but the agent cannot pay anyone until you add an address.'}
-      </p>
-      <div className={s.actions}>
-        {readable.map((l) => tab(l.asset, l.asset === ETH.asset ? 'Change limits' : `Change ${tokens[l.asset].symbol} limits`))}
-        {tab('addresses', 'Edit addresses')}
-        {tab('freeze', freeze)}
-        {tab('revoke', 'Revoke')}
       </div>
-      {editing && <Change key={editing.asset} agent={agent} limit={editing} asset={tokens[editing.asset]} v={v} contract={contract} stop={stop} done={() => setOpen(null)} />}
+    );
+  }
+  return (
+    <div className={s.fill}>
+      <p className={s.crumb}><button type="button" className={s.plain} onClick={back}>Back to {short(agent.agent)}</button></p>
+      {open === limit.asset && <Change agent={agent} limit={limit} asset={asset} v={v} contract={contract} stop={stop} done={back} />}
       {open === 'addresses' && <Addresses agent={agent} v={v} contract={contract} stop={stop} />}
       {open === 'freeze' && (
         <Act
           label={`${freeze} this agent`} stop={stop}
           say={agent.frozen ? `Let ${agent.agent} spend within its limits again.` : `Stop ${agent.agent} from spending until you unfreeze it. Its limits and addresses stay.`}
           make={() => ({ call: { ...contract, functionName: 'setAgentFrozen', args: [agent.agent, !agent.frozen] } })}
-          onEnd={(end) => end === 'confirmed' && setOpen(null)}
+          onEnd={(end) => end === 'confirmed' && back()}
         />
       )}
       {open === 'revoke' && (
@@ -140,22 +168,22 @@ function Agent({ agent, v, contract, stop, tokens }) {
           make={() => ({ call: { ...contract, functionName: 'revokeAgent', args: [agent.agent] } })}
         />
       )}
-    </li>
+    </div>
   );
 }
 
-export default function Agents({ step, agents, ...rest }) {
+export default function Agents({ step, agents, go, ...rest }) {
   const live = agents.filter((a) => a.limits.length > 0);
-  const gone = agents.filter((a) => a.limits.length === 0 && a.revoked);
-  return (
-    <section className={s.section} data-ground="snowfield">
-      <h2>Agents</h2>
-      {step === 'reading' && <p>Reading the vault’s history to find its agents.</p>}
-      {step === 'failed' && <p>The agents could not be read from the chain. This page tries again every 15 seconds.</p>}
-      {step === 'done' && !live.length && <p>No agent has a limit in this vault. Add one below.</p>}
-      <ul className={s.agents}>{live.map((agent) => <Agent key={agent.agent} agent={agent} {...rest} />)}</ul>
-      {gone.length > 0 && <p className={s.hint}>Revoked: {gone.map((a) => a.agent).join(', ')}.</p>}
-      <Overhang />
-    </section>
-  );
+  const gone = agents.filter((a) => a.limits.length === 0 && a.revoked).length;
+  if (step === 'reading') return <p>Reading the vault’s history to find its agents.</p>;
+  if (step === 'failed') return <p>The agents could not be read from the chain. This page tries again every 15 seconds.</p>;
+  if (!live.length) {
+    return (
+      <div className={s.gate}>
+        <p>No agent has a limit in this vault.{gone > 0 && ` You have revoked ${gone}.`}</p>
+        <button type="button" className={s.solid} onClick={() => go('agent')}>Add an agent</button>
+      </div>
+    );
+  }
+  return <Pager list={live} size={1} name="Your agents">{([agent]) => <Agent key={agent.agent} agent={agent} {...rest} />}</Pager>;
 }

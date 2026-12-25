@@ -8,6 +8,7 @@ import {
 } from '../../lib/vault/forms';
 import { localTime, policySentence, recipientsSentence } from '../../lib/vault/words';
 import { chain } from '../../lib/wallet/config';
+import Deck from '../console/Deck';
 import LimitFields, { TextField } from './LimitFields';
 import { txLink, useWriter } from './Writer';
 import { ETH, useReads, useTokens } from './use-chain';
@@ -41,13 +42,7 @@ function usePlan(vault) {
 
 export default function AddAgent(props) {
   const [plan, save] = usePlan(props.v.address);
-  return (
-    <section className={s.section} id="add">
-      <h2>Add an agent</h2>
-      <p className={s.lead}>One form, two transactions. The first sets the limit, the second says whom the agent may pay.</p>
-      {plan ? <Steps {...props} plan={plan} save={save} /> : <Form {...props} save={save} />}
-    </section>
-  );
+  return plan ? <Steps {...props} plan={plan} save={save} /> : <Form {...props} save={save} />;
 }
 
 function Form({ v, stop, agents, draft: brought, dropped, save }) {
@@ -67,7 +62,7 @@ function Form({ v, stop, agents, draft: brought, dropped, save }) {
   const problems = draftProblems(draft, asset?.decimals ?? 18);
   const { list, problem: payWrong } = readAddresses(pay, { [v.address]: 'The vault cannot pay itself.' });
   const known = agents.find((a) => a.agent === readAddress(agent));
-  const wrong = stop ?? (agentWrong && `Agent wallet: ${agentWrong}`) ?? (tokenWrong && `Token: ${tokenWrong}`) ?? problems[0]?.[1] ?? (payWrong && `May pay: ${payWrong}`) ?? null;
+  const wrong = stop ?? agentWrong ?? tokenWrong ?? problems[0]?.[1] ?? payWrong ?? null;
 
   const begin = () => save({
     agent: readAddress(agent), asset: asset.asset, symbol: asset.symbol, decimals: asset.decimals,
@@ -75,35 +70,54 @@ function Form({ v, stop, agents, draft: brought, dropped, save }) {
   });
 
   return (
-    <form className={s.panel} onSubmit={(e) => { e.preventDefault(); if (!wrong) begin(); }} noValidate>
-      {brought && (
-        <p className={s.notice}>
-          The limits come from the landing page. Check every number.
-          {dropped.length > 0 && ` We could not read the ${listWords(dropped.map((f) => FIELD_WORDS[f]), 'and')} in the link.`}
-        </p>
-      )}
-      <TextField label="Agent wallet" maxLength={60} value={agent} onChange={setAgent} problem={agent ? agentWrong : null} hint="The address the agent signs with. It needs a little ETH of its own for network fees." />
-      {known?.limits.length > 0 && <p className={s.notice}>This agent already has a limit here. The new one replaces it for the same asset.</p>}
-      {known?.frozen && <p className={s.notice}>This agent is frozen in this vault. It stays frozen until you unfreeze it.</p>}
-      <fieldset className={s.choice}>
-        <legend>It may spend</legend>
-        {[['eth', 'ETH'], ['token', 'Another token']].map(([value, label]) => (
-          <label key={value}><input type="radio" name={`${id}kind`} checked={kind === value} onChange={() => setKind(value)} /> {label}</label>
-        ))}
-      </fieldset>
-      {kind === 'token' && (
-        <TextField
-          label="Token address" maxLength={60} value={token} onChange={setToken} problem={token ? tokenWrong : null}
-          hint={asset && !tokenWrong ? `It calls itself “${asset.symbol}”; anyone can choose that name. It has ${asset.decimals} decimals.` : null}
-        />
-      )}
-      <LimitFields draft={draft} onChange={setDraft} problems={problems} symbol={asset?.symbol ?? ''} />
-      <TextField label="Addresses it may pay, one on each line" rows={3} maxLength={4000} value={pay} onChange={setPay} problem={pay ? payWrong : null} />
-      <div className={s.act}>
-        {wrong && <p id={`${id}why`} className={s.stop}>{wrong}</p>}
-        <div className={s.buttons}><button type="submit" className={s.solid} disabled={Boolean(wrong)} aria-describedby={wrong ? `${id}why` : undefined}>Review the two steps</button></div>
-      </div>
-    </form>
+    <Deck cards={[
+      { id: 'who', title: 'Which wallet does the agent use?', problem: agentWrong, body: (
+        <>
+          <TextField label="Agent wallet" maxLength={60} value={agent} onChange={setAgent} problem={agent ? agentWrong : null} hint="The address the agent signs with. It needs a little ETH of its own for network fees." />
+          {known?.limits.length > 0 && <p className={s.notice}>This agent already has a limit here. The new one replaces it for the same asset.</p>}
+          {known?.frozen && <p className={s.notice}>This agent is frozen in this vault. It stays frozen until you unfreeze it.</p>}
+        </>
+      ) },
+      { id: 'what', title: 'What may it spend?', problem: tokenWrong, body: (
+        <>
+          <fieldset className={s.choice}>
+            <legend>It may spend</legend>
+            {[['eth', 'ETH'], ['token', 'Another token']].map(([value, label]) => (
+              <label key={value}><input type="radio" name={`${id}kind`} checked={kind === value} onChange={() => setKind(value)} /> {label}</label>
+            ))}
+          </fieldset>
+          {kind === 'token' && (
+            <TextField
+              label="Token address" maxLength={60} value={token} onChange={setToken} problem={token ? tokenWrong : null}
+              hint={asset && !tokenWrong ? `It calls itself “${asset.symbol}”; anyone can choose that name. It has ${asset.decimals} decimals.` : null}
+            />
+          )}
+        </>
+      ) },
+      { id: 'limit', title: 'How much may it spend?', problem: problems[0]?.[1] ?? null, body: (
+        <>
+          {brought && (
+            <p className={s.notice}>
+              The limits come from the landing page. Check every number.
+              {dropped.length > 0 && ` We could not read the ${listWords(dropped.map((f) => FIELD_WORDS[f]), 'and')} in the link.`}
+            </p>
+          )}
+          <LimitFields draft={draft} onChange={setDraft} problems={problems} symbol={asset?.symbol ?? ''} />
+        </>
+      ) },
+      { id: 'pay', title: 'Whom may it pay?', problem: payWrong, body: (
+        <TextField label="Addresses it may pay, one on each line" rows={3} maxLength={4000} value={pay} onChange={setPay} problem={pay ? payWrong : null} />
+      ) },
+      { id: 'check', title: 'Check it', body: (
+        <>
+          {!wrong && <p className={s.say}>{policySentence({ agent: readAddress(agent), limits: toLimits(draft, asset.decimals), asset, end: `${draft.days.trim()} ${Number(draft.days) === 1 ? 'day' : 'days'} from the moment you sign` })}</p>}
+          <p>Your wallet asks twice: first for the limit, then for {list.length === 1 ? 'the address' : `the ${list.length} addresses`} it may pay.</p>
+          {wrong && <p className={s.stop}>{wrong}</p>}
+          <div className={s.buttons}><button type="button" className={s.solid} disabled={Boolean(wrong)} onClick={begin}>Go to the two signatures</button></div>
+        </>
+      ) },
+    ]}
+    />
   );
 }
 
@@ -168,15 +182,15 @@ function Steps({ v, contract, stop, plan, save }) {
   const waiting = Boolean(plan.hash) && !all;
   const off = busy || waiting || Boolean(stop);
   return (
-    <div className={s.panel}>
+    <div className={s.two}>
       <ol className={s.steps}>
-        <li data-done={limitSet || undefined}>
+        <li data-done={limitSet || undefined} data-now={!limitSet || undefined}>
           <h3>1. Set the limit{limitSet && ': done'}</h3>
           <p className={s.say}>{!limitSet && <b>You sign: </b>}{policySentence({ agent: plan.agent, limits: plan.limits, asset, end: plan.expiry ? localTime(plan.expiry) : `${plan.days} ${plan.days === 1 ? 'day' : 'days'} from the moment you sign` })}</p>
           {plan.asset !== zeroAddress && <p className={s.hint}>Token {plan.asset}</p>}
           {!limitSet && <button type="button" className={s.solid} disabled={off} onClick={setLimit}>Set the limit</button>}
         </li>
-        <li data-done={all || undefined}>
+        <li data-done={all || undefined} data-now={limitSet || undefined}>
           <h3>2. Allow the addresses{all && ': done'}</h3>
           <p className={s.say}>{!all && <b>You sign: </b>}{recipientsSentence(plan.agent, plan.recipients, true)}</p>
           {limitSet && !all && <button type="button" className={s.solid} disabled={off} onClick={() => allow(plan)}>Allow the addresses</button>}

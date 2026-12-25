@@ -1,9 +1,9 @@
-import VaultPage from '../../../../components/app/VaultPage';
+import Console from '../../../../components/console/Console';
 import { readAddress, readDraft } from '../../../../lib/vault/forms';
 
 export const metadata = { title: 'Vault · Sleet' };
 
 export default async function Page({ params, searchParams }) {
-  const { address } = await params;
-  return <VaultPage address={readAddress(address)} {...readDraft(await searchParams)} />;
+  const given = readAddress((await params).address);
+  return <Console given={given} odd={!given} {...readDraft(await searchParams)} />;
 }

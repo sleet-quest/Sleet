@@ -4,6 +4,7 @@ import { formatUnits, zeroAddress } from 'viem';
 import { amountProblem, parseAmount } from '../../lib/amount';
 import { addressProblem, readAddress } from '../../lib/vault/forms';
 import { money } from '../../lib/vault/words';
+import Deck from '../console/Deck';
 import { TextField } from './LimitFields';
 import { Act } from './Writer';
 import { ETH, useTokens } from './use-chain';
@@ -15,18 +16,24 @@ export function Deposit({ v, stop }) {
   const amount = parseAmount(text);
   const problem = amountProblem(text) ?? (amount > room ? `There is room for ${money(room, ETH)} more.` : null);
   return (
-    <div className={s.panel}>
-      <h2>Deposit</h2>
-      <p>Room left under the cap: <b>{money(room, ETH)}</b> of {money(v.ethCap, ETH)}. The code is unaudited, so deposit only what you can lose.</p>
-      <TextField label="Amount" unit="ETH" inputMode="decimal" maxLength={40} value={text} onChange={setText} problem={text ? problem : null} />
-      <Act
-        label="Deposit" stop={stop ?? problem}
-        say={!problem && `Send ${money(amount, ETH)} from your wallet to this vault, ${v.address}.`}
-        make={() => ({ call: { to: v.address, value: amount } })}
-        onEnd={(end) => end === 'confirmed' && setText('')}
-      />
-      <p className={s.hint}>To add another token, send it from your wallet to the vault address, like any other transfer. The cap counts ETH only.</p>
-    </div>
+    <Deck cards={[
+      { id: 'amount', title: 'How much ETH?', problem, body: (
+        <>
+          <p>Room left under the cap: <b>{money(room, ETH)}</b> of {money(v.ethCap, ETH)}. The code is unaudited, so deposit only what you can lose.</p>
+          <TextField label="Amount" unit="ETH" inputMode="decimal" maxLength={40} value={text} onChange={setText} problem={text ? problem : null} />
+          <p className={s.hint}>To add another token, send it from your wallet to the vault address, like any other transfer. The cap counts ETH only.</p>
+        </>
+      ) },
+      { id: 'sign', title: 'Check it and sign', body: (
+        <Act
+          label="Deposit" stop={stop ?? problem}
+          say={!problem && `Send ${money(amount, ETH)} from your wallet to this vault, ${v.address}.`}
+          make={() => ({ call: { to: v.address, value: amount } })}
+          onEnd={(end) => end === 'confirmed' && setText('')}
+        />
+      ) },
+    ]}
+    />
   );
 }
 
@@ -59,34 +66,47 @@ export function Withdraw({ v, contract, stop, tokens }) {
   const problem = tokenProblem ?? (usable ? null : 'This token could not be read.') ?? amountWrong ?? toWrong;
 
   return (
-    <div className={s.panel}>
-      <h2>Withdraw</h2>
-      <p>Any asset, at any time, also while the vault is frozen or New York is shut.</p>
-      <div className={s.field}>
-        <label htmlFor={id}>Asset</label>
-        <div className={s.entry}>
-          <select id={id} value={choice} onChange={(e) => { setChoice(e.target.value); setText(''); }}>
-            <option value={zeroAddress}>ETH</option>
-            {Object.values(tokens).filter((t) => t.asset !== zeroAddress).map((t) => <option key={t.asset} value={t.asset}>{t.symbol}, {t.asset}</option>)}
-            <option value="other">Another token</option>
-          </select>
-        </div>
-      </div>
-      {choice === 'other' && <TextField label="Token address" maxLength={60} value={other} onChange={(x) => { setOther(x); setText(''); }} problem={other ? tokenProblem : null} />}
-      {usable && pick !== zeroAddress && (
-        <p className={s.hint}>
-          Token {pick}. {bare ? 'It does not say how many decimals it has, so the amount is in its smallest unit.' : `It calls itself “${asset.symbol}”; anyone can choose that name.`}
-        </p>
-      )}
-      <TextField label="Amount" unit={bare ? 'smallest unit' : usable ? asset.symbol : ''} inputMode="decimal" maxLength={60} value={text} onChange={setText} problem={text || none ? amountWrong : null} hint={usable ? `The vault holds ${money(asset.balance, asset)}.` : null} />
-      {usable && asset.balance > 0n && <button type="button" className={s.plain} onClick={() => setText(formatUnits(asset.balance, asset.decimals))}>Use the whole balance</button>}
-      <TextField label="To" maxLength={60} value={to} onChange={setTo} problem={toWrong} hint={receiver === v.owner ? 'This is the owner’s wallet.' : 'This is not the owner’s wallet. A payment cannot be called back.'} />
-      <Act
-        label="Withdraw" stop={stop ?? problem}
-        say={!problem && `Send ${money(amount, asset)}${pick === zeroAddress ? '' : ` (token ${pick})`} from the vault to ${receiver}.`}
-        make={() => ({ call: { ...contract, functionName: 'withdraw', args: [pick, receiver, amount] } })}
-        onEnd={(end) => end === 'confirmed' && setText('')}
-      />
-    </div>
+    <Deck cards={[
+      { id: 'asset', title: 'What do you want to take out?', problem: tokenProblem ?? (usable ? none : 'This token could not be read.'), body: (
+        <>
+          <p>Any asset, at any time, also while the vault is frozen or New York is shut.</p>
+          <div className={s.field}>
+            <label htmlFor={id}>Asset</label>
+            <div className={s.entry}>
+              <select id={id} value={choice} onChange={(e) => { setChoice(e.target.value); setText(''); }}>
+                <option value={zeroAddress}>ETH</option>
+                {Object.values(tokens).filter((t) => t.asset !== zeroAddress).map((t) => <option key={t.asset} value={t.asset}>{t.symbol}, {t.asset}</option>)}
+                <option value="other">Another token</option>
+              </select>
+            </div>
+          </div>
+          {choice === 'other' && <TextField label="Token address" maxLength={60} value={other} onChange={(x) => { setOther(x); setText(''); }} problem={other ? tokenProblem : null} />}
+          {usable && <p className={s.hint}>The vault holds {money(asset.balance, asset)}.</p>}
+          {usable && pick !== zeroAddress && (
+            <p className={s.hint}>
+              Token {pick}. {bare ? 'It does not say how many decimals it has, so the amount is in its smallest unit.' : `It calls itself “${asset.symbol}”; anyone can choose that name.`}
+            </p>
+          )}
+        </>
+      ) },
+      { id: 'amount', title: 'How much?', problem: amountWrong, body: (
+        <>
+          <TextField label="Amount" unit={bare ? 'smallest unit' : usable ? asset.symbol : ''} inputMode="decimal" maxLength={60} value={text} onChange={setText} problem={text ? amountWrong : null} hint={usable ? `The vault holds ${money(asset.balance, asset)}.` : null} />
+          {usable && asset.balance > 0n && <button type="button" className={s.plain} onClick={() => setText(formatUnits(asset.balance, asset.decimals))}>Use the whole balance</button>}
+        </>
+      ) },
+      { id: 'to', title: 'Where to?', problem: toWrong, body: (
+        <TextField label="To" maxLength={60} value={to} onChange={setTo} problem={toWrong} hint={receiver === v.owner ? 'This is the owner’s wallet.' : 'This is not the owner’s wallet. A payment cannot be called back.'} />
+      ) },
+      { id: 'sign', title: 'Check it and sign', body: (
+        <Act
+          label="Withdraw" stop={stop ?? problem}
+          say={!problem && `Send ${money(amount, asset)}${pick === zeroAddress ? '' : ` (token ${pick})`} from the vault to ${receiver}.`}
+          make={() => ({ call: { ...contract, functionName: 'withdraw', args: [pick, receiver, amount] } })}
+          onEnd={(end) => end === 'confirmed' && setText('')}
+        />
+      ) },
+    ]}
+    />
   );
 }

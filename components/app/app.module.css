@@ -1,4 +1,4 @@
-/* The vault app. Solid panels, one accent, no pinned scenes. */
+/* The parts of the app's functions, and the pages with a wallet. Solid panels, one accent, no pinned scenes. */
 .main { min-height: 70vh; }
 .section { position: relative; padding: 56px var(--gutter) 72px; }
 .section[data-ground] { padding-block: 72px 84px; }
@@ -16,27 +16,12 @@
 .plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .plain:hover { color: var(--accent); }
 
-/* the freeze button and the running transaction stay in view */
-.top { position: sticky; top: var(--head); z-index: 20; }
-.keep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; padding: 10px var(--gutter); border-block: 1px solid var(--line); background: var(--night-900); }
-.keep > p { font: 400 14px/1.5 var(--font-data); }
-.keep b { margin-left: 10px; color: var(--gilt-300); font-weight: 500; }
-.keep .act { display: flex; align-items: center; gap: 8px 20px; margin: 0; }
-.keep .act p { max-width: 56ch; margin: 0; font-size: 14px; line-height: 1.4; }
-.keep .buttons { flex: none; }
-.keep .act p b { margin-left: 0; }
 .strip:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 10px var(--gutter); border-bottom: 1px solid var(--line); background: var(--night-700); overflow-wrap: anywhere; }
 .main > .strip { position: sticky; top: var(--head); z-index: 20; }
 .strip p { flex: 1 1 40ch; }
 .strip[data-step='failed'], .strip[data-step='slow'] { background: var(--ember-900); }
 
-.balance { font: 800 clamp(40px, 7vw, 104px) / 0.98 var(--font-display); overflow-wrap: anywhere; }
-.balance small, .can small { display: block; margin-bottom: 8px; color: var(--fg-soft); font: 400 14px/1.4 var(--font-data); }
-.line { max-width: 40ch; margin-top: 18px; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.35; }
-.quick { display: flex; flex-wrap: wrap; gap: 6px 40px; margin: 22px 0 0; font: 400 14px/1.6 var(--font-data); }
-.quick div, .vault dl div { display: flex; gap: 10px; }
-.quick dt, .vault dt, .facts2 dt { color: var(--fg-soft); }
-.quick dd, .vault dd, .facts2 dd { margin: 0; }
+.can small { display: block; margin-bottom: 8px; color: var(--fg-soft); font: 400 14px/1.4 var(--font-data); }
 .full { margin-top: 14px; color: var(--fg-soft); font: 400 13px/1.7 var(--font-data); overflow-wrap: anywhere; }
 
 .money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(20px, 3vw, 44px); align-items: start; margin-top: 60px; }
@@ -65,34 +50,22 @@
 .stop { color: var(--fg-soft); overflow-wrap: anywhere; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .notice { max-width: 76ch; padding-left: 14px; border-left: 3px solid var(--accent); }
-.ready { display: grid; justify-items: start; gap: 12px; margin-bottom: 36px; padding-left: 18px; border-left: 3px solid var(--accent); overflow-wrap: anywhere; }
-.ready h2 { margin: 0; scroll-margin-top: 220px; font: 750 clamp(26px, 2.8vw, 40px) / 1.05 var(--font-display); font-stretch: 100%; }
-.ready h2:focus { outline: none; }
-.section .ready > a { color: #fff; }
-.count { margin-bottom: 14px; font-weight: 600; }
-.late { flex-basis: 100%; max-width: 60ch; }
 .wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; margin-top: 60px; padding: 22px 26px; border: 1px solid var(--accent); border-radius: 6px; background: var(--night-700); }
 .wallet h2 { margin-bottom: 8px; font: 750 clamp(22px, 2vw, 30px) / 1.1 var(--font-display); font-stretch: 100%; }
 .wallet dl { display: flex; flex-wrap: wrap; gap: 4px 32px; margin: 12px 0 0; font: 400 14px/1.6 var(--font-data); }
 .wallet dl div { display: flex; gap: 10px; }
 .wallet dt { color: var(--fg-soft); }
 .wallet dd { margin: 0; }
-.wallet + .money { margin-top: 32px; }
 
-.vaults, .agents, .addresses, .history, .steps, .facts { margin: 0; padding: 0; list-style: none; }
-.vaults { display: grid; gap: 30px; margin-top: 40px; }
-.vault { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 40px; padding: 18px 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--night-700); }
-.vault > a { display: inline-flex; align-items: center; min-height: 44px; font: 500 18px/1 var(--font-data); }
-.vault dl { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; margin: 0; font: 400 14px/1.6 var(--font-data); }
+.addresses, .history, .steps, .facts { margin: 0; padding: 0; list-style: none; }
 .facts { display: grid; gap: 12px; max-width: 70ch; margin-bottom: 28px; }
 
-.agents { display: grid; gap: 40px; margin-top: 34px; }
-.agent { display: grid; gap: 18px; padding: 24px 26px 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--snow); }
+.agent { display: grid; gap: clamp(10px, 1.8vh, 18px); }
 .agent h3 { font: 500 clamp(14px, 1.3vw, 18px) / 1.5 var(--font-data); overflow-wrap: anywhere; }
 .limit { display: grid; gap: 14px; }
 .can { font: 750 clamp(26px, 3.2vw, 46px) / 1.05 var(--font-display); overflow-wrap: anywhere; }
 /* full width is the whole daily limit; the pale part is what the clock leaves of it */
-.gauge { position: relative; height: 16px; border: 1px solid var(--night-900); overflow: clip; }
+.gauge { position: relative; height: 16px; border: 1px solid var(--stone-400); overflow: clip; }
 .gauge i { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .kept { background: var(--ice-500); }
 .spent { background: var(--copper-500); }
@@ -100,14 +73,22 @@
 .facts2 div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .facts2 dd { text-align: right; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 0 28px; }
-.actions [aria-expanded='true'] { color: var(--copper-600); font-weight: 600; }
-.edit { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.actions [aria-pressed='true'] { color: var(--gilt-300); font-weight: 600; text-decoration-thickness: 2px; }
+.pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.crumb { margin-bottom: -4px; }
+/* fills the open function: a row on top, and the rest for what is below it */
+.fill { --plot: clamp(96px, 19vh, 230px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; height: 100%; min-height: 0; }
+.fit { height: 100%; min-height: 0; }
+.two { display: grid; gap: 16px; }
+.edit { display: grid; align-content: start; gap: 14px; }
 .addresses { display: grid; gap: 8px; }
 .addresses button { height: auto; min-height: 44px; padding: 8px 14px; overflow-wrap: anywhere; text-align: left; font: 500 14px/1.5 var(--font-data); }
 
 .steps { display: grid; gap: 30px; }
 .steps li { display: grid; justify-items: start; gap: 12px; padding-left: 18px; border-left: 3px solid var(--copper-500); }
 .steps li[data-done] { border-color: var(--ice-500); }
+.steps li:not([data-now]) > :not(h3) { display: none; }
+.steps li:not([data-now]) h3 { color: var(--fg-soft); }
 .steps h3 { font: 700 22px/1.2 var(--font-display); }
 
 .history { margin-top: 28px; border-top: 1px solid var(--line); }
@@ -117,11 +98,60 @@
 .history a { font: 400 13px/1.7 var(--font-data); }
 @media (max-width: 1100px) { .history li { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 820px) {
-  .money, .fields { grid-template-columns: minmax(0, 1fr); }
+  .money { grid-template-columns: minmax(0, 1fr); }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
   .section { padding-block: 40px 60px; }
-  .panel, .agent { padding: 20px 18px; }
-  /* the sentence is long on a phone; the button's own words and the wallet carry it there */
-  .keep .act p { font-size: 13px; }
+  .panel { padding: 20px 18px; }
   .facts2 div { flex-wrap: wrap; }
+}
+/* in the app a paper result stays a real table on a phone */
+@media (max-width: 820px) {
+  .compact table thead { position: static; clip-path: none; }
+  .compact table tr { display: table-row; padding: 0; }
+  .compact table :is(th, td) { display: table-cell; border-bottom: 1px solid var(--line); text-align: left; white-space: normal; }
+  .compact table td::before { content: none; }
+}
+/* the functions of the app on a phone: everything has to stand on one screen */
+@media (max-width: 640px), (max-height: 520px) {
+  .compact { font-size: 15px; }
+  .compact :is(.hint, .problem) { min-height: 0; font-size: 14px; line-height: 1.35; }
+  .compact .entry input { min-height: 42px; font-size: 16px; }
+  .compact .entry textarea { min-height: 112px; font-size: 16px; line-height: 1.3; }
+  .compact .entry select { font-size: 16px; }
+  .compact .fields .problem, .compact .fields + .hint { font-size: 13px; }
+  .compact .facts { gap: 5px; margin-bottom: 6px; font-size: 14px; line-height: 1.36; }
+  .compact :is(.solid, .outline) { min-height: 44px; }
+  .compact .addresses button { font-size: 13px; line-height: 1.35; }
+  .compact .agent { gap: 6px; }
+  .compact .agent h3 { font-size: 12.5px; line-height: 1.35; letter-spacing: -0.03em; }
+  .compact .can { font-size: 25px; }
+  .compact .can small { margin-bottom: 2px; font-size: 13px; }
+  .compact .gauge { height: 12px; }
+  .compact .facts2 { font-size: 12px; line-height: 1.45; }
+  .compact .facts2 div { flex-wrap: nowrap; gap: 10px; padding: 2px 0; }
+  .compact .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .compact .pick button { min-height: 40px; padding: 0 8px; font-size: 14px; }
+  .compact table { margin-bottom: 8px; font-size: 12px; line-height: 1.4; }
+  .compact table :is(td, th) { padding-block: 3px; padding-inline: 0 8px; }
+  .compact figure { margin: 0; font-size: 13px; }
+  .compact .fill { --plot: clamp(80px, 13.5vh, 160px); }
+  .compact .steps { gap: 10px; }
+  .compact .steps li { gap: 7px; }
+  .compact .two { gap: 9px; }
+  .compact .steps h3 { font-size: 18px; }
+  .compact .full { margin-top: 4px; font-size: 11px; line-height: 1.4; }
+  .compact .wallet { margin-top: 6px; padding: 14px; }
+  .compact .history li { padding: 7px 0; gap: 1px; }
+  .compact .history span { font-size: 12px; line-height: 1.4; }
+}
+@media (max-height: 520px) and (min-width: 641px) {
+  .compact .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compact .entry textarea { min-height: 72px; }
+  .compact .facts2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compact .pick { grid-template-columns: repeat(4, 1fr); }
+  .compact .pick button { min-height: 36px; }
+  .compact .can { font-size: 20px; }
+  .compact .can small { display: inline; margin: 0 8px 0 0; }
+  .compact .steps li:not([data-now]) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gauge i { transition: none; } }

@@ -1,0 +1,38 @@
+.deck { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; height: 100%; min-height: 0; }
+.dots { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dots li { flex: 1; height: 3px; background: var(--line); transition: background 0.3s; }
+.dots li[data-on] { background: var(--copper-400); }
+.card { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; }
+.card h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; font: 700 clamp(19px, 1.7vw, 25px) / 1.15 var(--font-display); outline: none; }
+.card h3 small { flex: none; color: var(--fg-soft); font: 400 13px/1.4 var(--font-data); }
+/* Every card is made to fit. Only a very small or zoomed window makes this one box scroll, never the page. */
+.body { display: grid; align-content: start; gap: 12px; min-height: 0; padding: 4px; margin: -4px; overflow-y: auto; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.foot p { flex: 1 1 200px; color: var(--gilt-300); font-size: 15px; line-height: 1.35; }
+
+.pager { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; height: 100%; min-height: 0; }
+.rows { min-height: 0; overflow-y: auto; }
+.turn { display: flex; align-items: center; gap: 16px; }
+.turn span { font: 400 14px/1.4 var(--font-data); }
+.turn button { min-height: 44px; }
+@media (max-width: 640px), (max-height: 520px) {
+  .deck, .card { gap: 9px; }
+  .card h3 { font-size: 18px; }
+  .body { gap: 7px; }
+  .foot { gap: 8px; }
+  .foot button { min-height: 44px; }
+  .foot p { flex-basis: 100%; order: -1; font-size: 14px; }
+  .turn button { min-height: 40px; }
+}
+@media (max-height: 520px) {
+  .deck, .card { gap: 5px; }
+  .foot button { min-height: 40px; }
+  .foot p { flex: 1 1 200px; order: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-way='on'] { animation: on 340ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .card[data-way='back'] { animation: back 340ms cubic-bezier(0.16, 1, 0.3, 1); }
+}
+/* on: the next card comes from deeper inside; back: it comes from behind */
+@keyframes on { from { opacity: 0; transform: scale(0.9); } }
+@keyframes back { from { opacity: 0; transform: scale(1.07); } }

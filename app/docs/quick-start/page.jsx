@@ -10,7 +10,7 @@ export default function Page() {
     <Doc slug="quick-start" lead="Two people’s work: the owner makes a vault and sets a limit, the builder lets the agent spend inside it. They can be the same person with two wallets.">
       <h2>For the owner</h2>
       <ol>
-        <li>Open <a href="/app">Vaults</a>, connect a wallet on Robinhood Chain and create a vault. The wallet that creates it owns it for good.</li>
+        <li>Open <a href="/app">the app</a>, connect a wallet on Robinhood Chain and create a vault. The wallet that creates it owns it for good.</li>
         <li>Deposit a small amount of ETH. The contracts are unaudited, so deposit only what you can lose.</li>
         <li>Add the agent: its address, its limits, how much of them stays overnight and at weekends, and the addresses it may pay. That takes two transactions.</li>
       </ol>

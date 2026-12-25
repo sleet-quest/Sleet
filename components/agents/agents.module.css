@@ -18,7 +18,7 @@
 .legend dd { margin: 0; }
 .legend i { width: 26px; border-top: 2px solid var(--copper-400); }
 .legend .indexKey { border-top: 2px dashed var(--ice-500); }
-.plot { position: relative; height: clamp(200px, 32vh, 320px); border-block: 1px solid var(--line); touch-action: pan-y; cursor: crosshair; }
+.plot { position: relative; height: var(--plot, clamp(200px, 32vh, 320px)); border-block: 1px solid var(--line); touch-action: pan-y; cursor: crosshair; }
 .plot svg { display: block; width: 100%; height: 100%; }
 .plot svg * { fill: none; vector-effect: non-scaling-stroke; }
 .plot span { position: absolute; left: 0; color: var(--fg-soft); font: 400 12px/1.5 var(--font-data); pointer-events: none; }

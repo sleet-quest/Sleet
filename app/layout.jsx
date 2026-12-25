@@ -7,6 +7,7 @@ import instrument from '@fontsource-variable/instrument-sans/files/instrument-sa
 import martian from '@fontsource-variable/martian-mono/files/martian-mono-latin-wght-normal.woff2';
 import '../styles/tokens.css';
 import './globals.css';
+import Enter from '../components/Enter';
 import Snow from '../components/Snow';
 import Opening from '../components/Opening';
 import { openingScript } from '../lib/opening/script';
@@ -34,6 +35,7 @@ export default function Layout({ children }) {
         <Snow>
           <Opening />
           {children}
+          <Enter />
         </Snow>
       </body>
     </html>

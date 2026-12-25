@@ -1,8 +1,8 @@
-import VaultList from '../../components/app/VaultList';
+import Console from '../../components/console/Console';
 import { readDraft } from '../../lib/vault/forms';
 
-export const metadata = { title: 'Your vaults · Sleet' };
+export const metadata = { title: 'App · Sleet' };
 
 export default async function AppPage({ searchParams }) {
-  return <VaultList {...readDraft(await searchParams)} />;
+  return <Console {...readDraft(await searchParams)} />;
 }

@@ -1,20 +1,6 @@
-import { headers } from 'next/headers';
-import Footer from '../../components/scenes/Footer';
-import SiteHeader from '../../components/SiteHeader';
-import HeaderWallet from '../../components/HeaderWallet';
-import WalletProvider from '../../components/WalletProvider';
-import { WriterProvider } from '../../components/app/Writer';
+import { AppFrame } from '../../components/app/AppFrame';
 
-// The wallet lives here and not in the root layout, so the front page does not carry it.
-export default async function AppLayout({ children }) {
-  const cookie = (await headers()).get('cookie');
-  return (
-    <WalletProvider cookie={cookie}>
-      <WriterProvider>
-        <SiteHeader Wallet={HeaderWallet} />
-        {children}
-        <Footer />
-      </WriterProvider>
-    </WalletProvider>
-  );
+// One screen that does not scroll, so there is no footer under it.
+export default function AppLayout({ children }) {
+  return <AppFrame footer={false}>{children}</AppFrame>;
 }
